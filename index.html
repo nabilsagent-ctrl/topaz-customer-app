@@ -1,0 +1,4215 @@
+<!doctype html>
+<html lang="en" data-brand="topaz">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<title>Topaz · Your Garage</title>
+
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Topaz" />
+<meta name="theme-color" content="#101820" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="application-name" content="Topaz" />
+
+<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20180%20180%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20rx%3D%2240%22%20fill%3D%22%23EC1D24%22%2F%3E%3Cg%20fill%3D%22%23FFFFFF%22%3E%3Crect%20x%3D%2238%22%20y%3D%2256%22%20width%3D%22104%22%20height%3D%2222%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%2279%22%20y%3D%2256%22%20width%3D%2222%22%20height%3D%2278%22%20rx%3D%222%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20180%20180%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20rx%3D%2240%22%20fill%3D%22%23EC1D24%22%2F%3E%3Cg%20fill%3D%22%23FFFFFF%22%3E%3Crect%20x%3D%2238%22%20y%3D%2256%22%20width%3D%22104%22%20height%3D%2222%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%2279%22%20y%3D%2256%22%20width%3D%2222%22%20height%3D%2278%22%20rx%3D%222%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
+
+<style>
+@import url("tokens.css");
+@import url("https://fonts.googleapis.com/css2?family=Abel&family=Inter:wght@400;500;600;700&display=swap");
+
+/* ============================================================
+   Topaz OS — Customer iPhone App  (LIGHT VERSION)
+   White-heavy, premium-magazine, Topaz print-aesthetic for mobile.
+   Same component vocabulary as dark — only colour roles invert.
+   ============================================================ */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: #e8e9ec;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #101820;
+  overflow: hidden;
+}
+
+#root { height: 100vh; }
+
+.app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--app-surface, #FFFFFF);
+  color: var(--app-ink, #101820);
+  font-family: 'Inter', system-ui, sans-serif;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding-top: 62px; /* clear iOS status bar + dynamic island */
+  font-size: calc(14px * var(--type-scale, 1));
+
+  /* Theme tokens — JSX consumes these so the theme can swap. Ink on white here. */
+  --ink: var(--app-ink, #101820);
+  --ink-80: color-mix(in oklab, var(--app-ink, #101820) 80%, transparent);
+  --ink-65: color-mix(in oklab, var(--app-ink, #101820) 65%, transparent);
+  --ink-55: color-mix(in oklab, var(--app-ink, #101820) 55%, transparent);
+  --ink-40: color-mix(in oklab, var(--app-ink, #101820) 40%, transparent);
+  --ink-30: color-mix(in oklab, var(--app-ink, #101820) 30%, transparent);
+}
+
+/* When dark override is set from Tweaks, flip ink to white */
+body.topaz-dark-override .app {
+  --ink: #FFFFFF;
+  --ink-80: rgba(255,255,255,0.80);
+  --ink-65: rgba(255,255,255,0.65);
+  --ink-55: rgba(255,255,255,0.55);
+  --ink-40: rgba(255,255,255,0.40);
+  --ink-30: rgba(255,255,255,0.30);
+  background: #06060a;
+}
+
+.display, .topaz-display {
+  font-family: 'Abel', 'Arial Narrow', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 400;
+}
+
+.eyebrow {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--topaz-red);
+}
+.eyebrow-muted {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 10px;
+  font-weight: 400;
+  color: rgba(16,24,32,0.45);
+}
+.mono { font-family: 'Geist Mono', 'SF Mono', monospace; }
+
+/* ---------- Pages / transitions ---------- */
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  overflow: hidden;
+  z-index: 1;
+}
+.page.entering { animation: pageIn 380ms cubic-bezier(.2,.7,.2,1) both; z-index: 2; }
+.page.exiting  { animation: pageOut 380ms cubic-bezier(.2,.7,.2,1) both; z-index: 1; }
+@keyframes pageIn  { from { opacity: 0.001; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes pageOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0.001; transform: translateX(-20px); } }
+/* Fallback — if animations are throttled or paused (some embedded iframes,
+   prerender), pages must remain visible. */
+@media (prefers-reduced-motion: reduce) {
+  .page.entering, .page.exiting { animation: none; opacity: 1; transform: none; }
+}
+
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.scroll::-webkit-scrollbar { display: none; }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  height: 52px;
+  position: relative;
+  z-index: 2;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.topbar-back {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: #F2F3F5;
+  border: 1px solid var(--topaz-border);
+  display: grid; place-items: center;
+  cursor: pointer; color: #101820;
+  transition: background 220ms;
+}
+.topbar-back:hover { background: #E8EAEC; }
+.topbar-title {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 13px;
+  font-weight: 400;
+  color: #101820;
+}
+.topbar-action {
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  cursor: pointer; color: #101820;
+  position: relative;
+}
+.notif-dot {
+  position: absolute;
+  top: 6px; right: 6px;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--topaz-red);
+  box-shadow: 0 0 0 2px #FFFFFF;
+}
+
+/* ---------- Tab bar ---------- */
+.tabbar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: rgba(255,255,255,0.94);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border-top: 1px solid var(--topaz-border);
+  padding: 10px 8px 28px;
+  position: relative;
+  z-index: 4;
+}
+.tab {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 4px;
+  padding: 6px 4px;
+  background: none; border: 0;
+  color: rgba(16,24,32,0.40);
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 9.5px;
+  cursor: pointer;
+  transition: color 220ms;
+}
+.tab.active { color: #101820; }
+.tab.active .tab-icon-wrap::after {
+  content: '';
+  position: absolute;
+  bottom: -10px; left: 50%;
+  transform: translateX(-50%);
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--topaz-red);
+}
+.tab-icon-wrap {
+  position: relative;
+  display: grid; place-items: center;
+  width: 26px; height: 26px;
+}
+
+/* ---------- Garage hero ---------- */
+.garage-hero { padding: 8px 20px 20px; }
+.garage-greeting {
+  font-family: 'Abel', sans-serif;
+  font-size: 32px;
+  line-height: 1.05;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #101820;
+  margin: 0 0 6px;
+}
+.garage-greeting .accent { color: var(--topaz-red); }
+.garage-sub {
+  color: rgba(16,24,32,0.55);
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.garage-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 0 20px 16px;
+}
+.stat {
+  background: #FFFFFF;
+  border: 1px solid var(--topaz-border);
+  border-radius: 10px;
+  padding: 12px 12px 10px;
+  box-shadow: var(--shadow-xs);
+}
+.stat-value {
+  font-family: 'Abel', sans-serif;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #101820;
+}
+.stat-label {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 9px;
+  color: rgba(16,24,32,0.50);
+  margin-top: 6px;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 22px 20px 12px;
+}
+.section-title {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 11px;
+  color: rgba(16,24,32,0.55);
+  font-weight: 400;
+}
+.section-link {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 10px;
+  color: var(--topaz-red);
+  cursor: pointer;
+  background: none; border: 0;
+  padding: 0;
+}
+
+/* ---------- Vehicle hero card ---------- */
+.car-card {
+  margin: 0 20px 16px;
+  border-radius: 18px;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  border: 1px solid var(--topaz-border);
+  background: #FFFFFF;
+  height: 220px;
+  transition: transform 220ms;
+  box-shadow: var(--shadow-md);
+}
+.car-card:active { transform: scale(0.985); }
+
+.car-card-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+.car-card-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.10) 0%, rgba(0,0,0,0.40) 60%, rgba(0,0,0,0.78) 100%);
+}
+.car-card-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url('assets/Topaz-Silhouette-White.png');
+  background-repeat: no-repeat;
+  background-position: 110% 60%;
+  background-size: 90% auto;
+  opacity: 0.07;
+}
+
+.car-card-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px 20px;
+}
+.car-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.car-badge {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 9px;
+  background: rgba(255,255,255,0.16);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.20);
+  padding: 5px 9px 4px;
+  border-radius: 999px;
+  color: #FFFFFF;
+}
+.car-badge.brand-red {
+  background: var(--topaz-red);
+  border-color: var(--topaz-red);
+}
+.car-card-meta { display: flex; gap: 8px; }
+.car-card-bottom .make {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.20em;
+  font-size: 11px;
+  color: rgba(255,255,255,0.78);
+  margin-bottom: 4px;
+}
+.car-card-bottom .model {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 28px;
+  line-height: 1;
+  color: #FFFFFF;
+}
+.car-card-bottom .reg {
+  display: inline-block;
+  margin-top: 10px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: rgba(255,255,255,0.85);
+  background: rgba(0,0,0,0.30);
+  border: 1px solid rgba(255,255,255,0.20);
+  padding: 4px 8px 3px;
+  border-radius: 4px;
+}
+.car-card-strip {
+  position: absolute;
+  left: 0; bottom: 0;
+  height: 3px;
+  background: var(--topaz-red);
+  transition: width 480ms cubic-bezier(.2,.7,.2,1);
+}
+
+/* ---------- Chips ---------- */
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 9.5px;
+  padding: 4px 8px 3px;
+  border-radius: 999px;
+  background: #F2F3F5;
+  border: 1px solid var(--topaz-border);
+  color: #2A2E33;
+}
+.chip.brand   { background: #FDE8E8; border-color: #F5C0C2; color: #C8171D; }
+.chip.gold    { background: #FEF3C7; border-color: #FDE68A; color: #92400E; }
+/* When a chip sits over the dark hero gradient, lift its contrast */
+.veh-hero-content .chip {
+  background: rgba(255,255,255,0.16);
+  border-color: rgba(255,255,255,0.28);
+  color: #FFFFFF;
+  backdrop-filter: blur(10px);
+}
+.veh-hero-content .chip.brand { background: var(--topaz-red); border-color: var(--topaz-red); color: #fff; }
+
+/* ---------- Rows ---------- */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--topaz-border);
+  cursor: pointer;
+  transition: background 220ms;
+  background: #FFFFFF;
+}
+.row:hover { background: #F8F9FA; }
+.row:last-child { border-bottom: 0; }
+
+.row-icon {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  background: #F2F3F5;
+  display: grid; place-items: center;
+  flex: 0 0 36px;
+  color: #2A2E33;
+}
+.row-icon.brand { background: #FDE8E8; color: var(--topaz-red); }
+
+.row-main { flex: 1; min-width: 0; }
+.row-title { font-size: 14px; color: #101820; font-weight: 500; line-height: 1.3; }
+.row-sub { font-size: 12px; color: rgba(16,24,32,0.55); line-height: 1.3; margin-top: 2px; }
+.row-right { color: rgba(16,24,32,0.40); flex: 0 0 auto; font-size: 12px; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center; justify-content: center;
+  gap: 8px;
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 12px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  border: 0;
+  cursor: pointer;
+  transition: all 220ms cubic-bezier(.2,.7,.2,1);
+  width: 100%;
+}
+.btn-primary {
+  background: var(--topaz-red);
+  color: #FFFFFF;
+  box-shadow: 0 12px 28px rgba(236,29,36,0.20);
+}
+.btn-primary:hover { background: var(--topaz-red-dark); }
+.btn-primary:active { transform: translateY(1px); }
+.btn-ghost {
+  background: #FFFFFF;
+  border: 1px solid var(--topaz-border);
+  color: #101820;
+}
+.btn-ghost:hover { background: #F8F9FA; }
+
+/* ---------- In-page tabs ---------- */
+.tabs {
+  display: flex;
+  gap: 6px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--topaz-border);
+  position: relative;
+  background: #FFFFFF;
+}
+.tab-btn {
+  background: none;
+  border: 0;
+  padding: 14px 0;
+  margin-right: 22px;
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 11px;
+  color: rgba(16,24,32,0.45);
+  cursor: pointer;
+  position: relative;
+  transition: color 220ms;
+}
+.tab-btn:last-child { margin-right: 0; }
+.tab-btn.active { color: #101820; }
+.tab-btn.active::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--topaz-red);
+}
+
+/* ---------- Vehicle detail hero ---------- */
+.veh-hero {
+  height: 320px;
+  position: relative;
+  overflow: hidden;
+}
+.veh-hero-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+.veh-hero-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0.40) 0%, rgba(0,0,0,0.18) 30%, rgba(0,0,0,0.30) 60%, rgba(255,255,255,0.95) 100%),
+    radial-gradient(120% 80% at 70% 60%, transparent 0%, rgba(0,0,0,0.40) 100%);
+}
+.veh-hero-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url('assets/Topaz-Silhouette-White.png');
+  background-repeat: no-repeat;
+  background-position: center 65%;
+  background-size: 95% auto;
+  opacity: 0.10;
+}
+.veh-hero-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 20px 18px;
+}
+/* Top bar over hero needs transparent + light text */
+.veh-hero .topbar { background: transparent; }
+.veh-hero .topbar .topbar-back {
+  background: rgba(255,255,255,0.18);
+  border-color: rgba(255,255,255,0.28);
+  color: #FFFFFF;
+  backdrop-filter: blur(10px);
+}
+.veh-hero .topbar .topbar-title { color: #FFFFFF; }
+.veh-hero .topbar .topbar-action { color: #FFFFFF; }
+.veh-hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.veh-hero-make {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.20em;
+  font-size: 11px;
+  color: rgba(255,255,255,0.78);
+}
+.veh-hero-model {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-size: 38px;
+  line-height: 1;
+  color: #FFFFFF;
+}
+
+/* ---------- Pills ---------- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 9.5px;
+  padding: 4px 9px 3px;
+  border-radius: 999px;
+}
+.pill.active { background: #DCFCE7; color: #166534; border: 1px solid #BBF7D0; }
+.pill.due    { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+.pill-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+/* ---------- Cards ---------- */
+.card {
+  background: #FFFFFF;
+  border: 1px solid var(--topaz-border);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 0 20px 12px;
+  box-shadow: var(--shadow-xs);
+}
+.card-title {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 11px;
+  color: rgba(16,24,32,0.55);
+  margin-bottom: 12px;
+}
+.card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px solid #EEF0F2;
+  font-size: 13px;
+}
+.card-row:first-of-type { padding-top: 0; }
+.card-row:last-of-type { border-bottom: 0; padding-bottom: 0; }
+.card-row .label {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 10px;
+  color: rgba(16,24,32,0.55);
+}
+.card-row .value { color: #101820; font-weight: 500; }
+.card-row .value.mono { font-family: 'Geist Mono', monospace; font-size: 12px; letter-spacing: 0.04em; }
+
+/* ---------- Timeline ---------- */
+.timeline {
+  position: relative;
+  padding-left: 20px;
+  margin: 0 20px;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 4px; top: 6px; bottom: 6px;
+  width: 1px;
+  background: var(--topaz-border);
+}
+.timeline-item { position: relative; padding: 0 0 18px; }
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -20px; top: 6px;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--topaz-red);
+  box-shadow: 0 0 0 3px rgba(236,29,36,0.15);
+}
+.timeline-item.done::before { background: rgba(16,24,32,0.30); box-shadow: none; }
+.timeline-date {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.10em;
+  color: rgba(16,24,32,0.50);
+  text-transform: uppercase;
+}
+.timeline-title { font-size: 14px; color: #101820; margin-top: 3px; font-weight: 500; }
+.timeline-sub { font-size: 12px; color: rgba(16,24,32,0.55); margin-top: 2px; }
+
+/* ---------- Warranty progress ---------- */
+.warranty-bar {
+  height: 4px;
+  background: #EEF0F2;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 12px 0 8px;
+}
+.warranty-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--topaz-red), #FF5961);
+  border-radius: 999px;
+  transition: width 600ms cubic-bezier(.2,.7,.2,1);
+}
+.warranty-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 9.5px;
+  color: rgba(16,24,32,0.55);
+}
+
+/* ---------- Partner tile ---------- */
+.partner-tile {
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid var(--topaz-border);
+  padding: 16px;
+  cursor: pointer;
+  transition: all 220ms;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 130px;
+  box-shadow: var(--shadow-xs);
+}
+.partner-tile:hover {
+  border-color: #C7CCD1;
+  box-shadow: var(--shadow-sm);
+}
+.partner-tile-icon {
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  border-radius: 8px;
+  background: #FDE8E8;
+  color: var(--topaz-red);
+}
+.partner-tile-cat {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+  font-size: 14px;
+  color: #101820;
+  margin-top: auto;
+}
+.partner-tile-tag {
+  font-size: 11px;
+  color: rgba(16,24,32,0.55);
+  line-height: 1.4;
+}
+
+/* ---------- Slot picker ---------- */
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.slot {
+  background: #FFFFFF;
+  border: 1px solid var(--topaz-border);
+  border-radius: 8px;
+  padding: 12px 8px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 13px;
+  color: #101820;
+  cursor: pointer;
+  text-align: center;
+  transition: all 220ms;
+}
+.slot:hover { border-color: #C7CCD1; }
+.slot.selected {
+  background: var(--topaz-red);
+  border-color: var(--topaz-red);
+  color: #FFFFFF;
+}
+.day-pick {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 0 20px;
+  scrollbar-width: none;
+}
+.day-pick::-webkit-scrollbar { display: none; }
+.day-tile {
+  flex: 0 0 auto;
+  min-width: 70px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #FFFFFF;
+  border: 1px solid var(--topaz-border);
+  text-align: center;
+  cursor: pointer;
+  transition: all 220ms;
+}
+.day-tile.selected { background: var(--topaz-red); border-color: var(--topaz-red); }
+.day-tile-day {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 10px;
+  color: rgba(16,24,32,0.55);
+}
+.day-tile.selected .day-tile-day { color: rgba(255,255,255,0.85); }
+.day-tile-num {
+  font-family: 'Abel', sans-serif;
+  font-size: 18px;
+  color: #101820;
+  margin-top: 2px;
+  letter-spacing: 0.02em;
+}
+.day-tile.selected .day-tile-num { color: #FFFFFF; }
+
+/* ---------- Discount card (light variant: red on white, with red silhouette watermark) ---------- */
+.discount-card {
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFF7F7 100%);
+  border: 1px solid #F5C0C2;
+  border-radius: 14px;
+  padding: 18px;
+  margin: 0 20px 12px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+.discount-card::after {
+  content: '';
+  position: absolute;
+  right: -20px; top: -20px;
+  width: 140px; height: 140px;
+  background-image: url('assets/Topaz-Silhouette-Red.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  opacity: 0.08;
+}
+.discount-card .eyebrow { color: var(--topaz-red); }
+.discount-amount {
+  font-family: 'Abel', sans-serif;
+  font-size: 38px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #101820;
+}
+.discount-label {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.20em;
+  font-size: 10px;
+  color: rgba(16,24,32,0.55);
+  margin-top: 6px;
+}
+.discount-code {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #FFFFFF;
+  border: 1px dashed #F5C0C2;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.discount-code-value {
+  font-family: 'Geist Mono', monospace;
+  font-size: 13px;
+  letter-spacing: 0.10em;
+  color: #101820;
+}
+.discount-code-copy {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 10px;
+  color: var(--topaz-red);
+  cursor: pointer;
+}
+
+/* ---------- Login screen ---------- */
+.login-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 50% at 50% 25%, rgba(236,29,36,0.10) 0%, transparent 60%),
+    linear-gradient(180deg, #FFFFFF 0%, #F8F9FA 100%);
+}
+.login-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url('assets/Topaz-Silhouette-Red.png');
+  background-repeat: no-repeat;
+  background-position: center 30%;
+  background-size: 80% auto;
+  opacity: 0.05;
+}
+
+.input {
+  width: 100%;
+  background: #FFFFFF;
+  border: 1px solid var(--topaz-border);
+  border-radius: 8px;
+  padding: 14px;
+  color: #101820;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 220ms;
+}
+.input:focus { border-color: var(--topaz-red); }
+.input::placeholder { color: rgba(16,24,32,0.40); }
+
+.input-label {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 10px;
+  color: rgba(16,24,32,0.55);
+  margin-bottom: 6px;
+  display: block;
+}
+
+/* ---------- Toast ---------- */
+.toast {
+  position: absolute;
+  left: 50%;
+  top: 90px;
+  transform: translateX(-50%);
+  background: #101820;
+  color: #FFFFFF;
+  padding: 12px 18px;
+  border-radius: 999px;
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 30;
+  box-shadow: var(--shadow-lg);
+  animation: toastIn 320ms cubic-bezier(.2,.9,.1,1.05) both;
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, -10px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.divider { height: 1px; background: var(--topaz-border); margin: 12px 20px; }
+
+@keyframes topaz-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(236,29,36,0.55); }
+  70%  { box-shadow: 0 0 0 7px rgba(236,29,36,0); }
+  100% { box-shadow: 0 0 0 0 rgba(236,29,36,0); }
+}
+
+/* ---------- Membership card (Wallet pass) — LIGHT ---------- */
+/* Card itself stays dark in light theme — premium credit-card feel */
+.member-card {
+  position: relative;
+  margin: 0 20px 16px;
+  border-radius: 18px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(236,29,36,0.18) 0%, transparent 60%),
+    radial-gradient(80% 60% at 100% 100%, rgba(255,255,255,0.04) 0%, transparent 60%),
+    linear-gradient(135deg, #16161e 0%, #0a0a0f 100%);
+  border: 1px solid rgba(255,255,255,0.10);
+  padding: 22px 20px 20px;
+  min-height: 200px;
+  color: #FFFFFF !important;
+  box-shadow: var(--shadow-md);
+}
+.member-card * { color: #FFFFFF; }
+.member-card .eyebrow { color: var(--topaz-red) !important; }
+.member-card-watermark {
+  position: absolute;
+  right: -40px;
+  bottom: -40px;
+  width: 220px;
+  height: 220px;
+  background-image: url('assets/Topaz-Silhouette-White.png');
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: bottom right;
+  opacity: 0.05;
+  pointer-events: none;
+}
+.member-card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  position: relative;
+  z-index: 2;
+}
+.member-card-tier {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 26px;
+  line-height: 1;
+  color: #FFFFFF;
+}
+.member-card-name {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+  font-size: 12px;
+  color: rgba(255,255,255,0.65);
+  margin-top: 6px;
+}
+.member-card-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  position: relative;
+  z-index: 2;
+  margin-top: 28px;
+}
+.member-card-meta-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.member-card-meta-label {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 8.5px;
+  color: rgba(255,255,255,0.55);
+}
+.member-card-meta-value {
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  color: #FFFFFF;
+  letter-spacing: 0.04em;
+}
+/* Icons inside member card stay white */
+.member-card svg[stroke="#fff"], .member-card svg[stroke="currentColor"] { stroke: #FFFFFF !important; }
+.member-card svg[fill="#fff"] { fill: #FFFFFF !important; }
+
+/* ---------- Tier ladder ---------- */
+.tier-ladder {
+  display: flex;
+  gap: 6px;
+  padding: 0 20px;
+  margin-bottom: 6px;
+}
+.tier-step {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: #EEF0F2;
+}
+.tier-step.filled {
+  background: var(--topaz-red);
+}
+
+/* ---------- Faux map ---------- */
+.faux-map {
+  position: relative;
+  height: 200px;
+  margin: 0 20px 16px;
+  border-radius: 14px;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, #F5F6F8 0%, #ECEEF1 100%);
+  border: 1px solid var(--topaz-border);
+}
+.faux-map-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(16,24,32,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16,24,32,0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.faux-map-svg { pointer-events: none; }
+.faux-map-land {
+  fill: rgba(16,24,32,0.06);
+  stroke: rgba(16,24,32,0.28);
+  stroke-width: 0.8;
+}
+.faux-map-pin {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -100%);
+  cursor: pointer;
+}
+.faux-map-pin-dot {
+  width: 10px; height: 10px; border-radius: 999px;
+  background: rgba(16,24,32,0.40);
+  border: 1px solid rgba(16,24,32,0.30);
+}
+.faux-map-pin.featured .faux-map-pin-dot {
+  background: var(--topaz-red);
+  box-shadow: 0 0 0 4px rgba(236,29,36,0.20);
+}
+
+/* ---------- Manager card ---------- */
+.manager-card {
+  margin: 0 20px 16px;
+  padding: 18px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid var(--topaz-border);
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.manager-avatar {
+  width: 56px; height: 56px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-family: 'Abel', sans-serif;
+  letter-spacing: 0.06em;
+  font-size: 18px;
+  color: #fff !important;
+  flex-shrink: 0;
+  border: 1px solid rgba(255,255,255,0.10);
+}
+
+/* ---------- Reminder calendar ---------- */
+.reminder-row {
+  display: flex;
+  gap: 14px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--topaz-border);
+  align-items: flex-start;
+  background: #FFFFFF;
+}
+.reminder-date {
+  flex-shrink: 0;
+  width: 56px;
+  text-align: center;
+  padding-top: 2px;
+}
+.reminder-date-day {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 9px;
+  color: rgba(16,24,32,0.55);
+}
+.reminder-date-num {
+  font-family: 'Abel', sans-serif;
+  font-size: 24px;
+  color: #101820;
+  line-height: 1;
+  margin-top: 2px;
+}
+.reminder-date-mon {
+  font-family: 'Abel', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 9px;
+  color: rgba(16,24,32,0.55);
+  margin-top: 2px;
+}
+
+/* ---------- Profile avatar (dark gradient circle) ---------- */
+.scroll > div[style*="linear-gradient(135deg, #2a2a36"] {
+  color: #FFFFFF !important;
+}
+/* The avatar's text content (the initials) is set via inline color: var(--ink).
+   --ink resolves to dark on light theme — force white inside dark gradient circles. */
+.scroll > div[style*="linear-gradient(135deg, #2a2a36"][style*="color: var(--ink)"] {
+  color: #FFFFFF !important;
+}
+
+/* Membership card — make sure ALL inline whites stay white inside */
+.member-card [style*="color:#fff"],
+.member-card [style*="color: #fff"],
+.member-card [style*="color: var(--ink)"],
+.member-card [style*="rgba(255,255,255"] { color: #FFFFFF !important; }
+.member-card .eyebrow,
+.member-card [style*="color: var(--topaz-red)"] { color: var(--topaz-red) !important; }
+.member-card svg { stroke: #FFFFFF; fill: none; }
+.member-card svg[fill]:not([fill="none"]) { fill: #FFFFFF; }
+
+/* ---------- Tab bar with 5 tabs (was hardcoded for 4) ---------- */
+.tabbar {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+/* ---------- Profile/Account screen — give the scroll proper bottom padding ---------- */
+.scroll { padding-bottom: 0; }
+
+/* ---------- Quick-action grid on Aftercare hub ---------- */
+.quick-action {
+  background: #FFFFFF !important;
+  border: 1px solid var(--topaz-border) !important;
+  color: #101820 !important;
+  box-shadow: var(--shadow-xs);
+}
+
+/* ---------- Coverage SVG wrap ---------- */
+.coverage-svg-wrap {
+  margin: 0 20px 16px;
+  padding: 18px 16px;
+  border-radius: 14px;
+  background: #F8F9FA;
+  border: 1px solid var(--topaz-border);
+}
+
+/* ============================================================
+   Override hardcoded inline dark-mode text colours
+   The screens were authored for the dark theme with literal
+   color: #fff and rgba(255,255,255,...) values inline. These
+   selectors flip them to light-theme equivalents.
+   ============================================================ */
+
+/* Any element whose color is white needs to become ink.
+   Use attribute selectors to catch the literal inline styles. */
+.app [style*="color: \"#fff\""],
+.app [style*="color:#fff"],
+.app [style*="color: #fff"],
+.app [style*="color: rgb(255, 255, 255)"] { color: #101820 !important; }
+
+/* Specific common rgba whites used as muted text */
+.app [style*="rgba(255,255,255,0.55)"] { color: rgba(16,24,32,0.55) !important; }
+.app [style*="rgba(255,255,255,0.65)"] { color: rgba(16,24,32,0.55) !important; }
+.app [style*="rgba(255,255,255,0.7)"]  { color: rgba(16,24,32,0.65) !important; }
+.app [style*="rgba(255,255,255,0.6)"]  { color: rgba(16,24,32,0.55) !important; }
+.app [style*="rgba(255,255,255,0.50)"] { color: rgba(16,24,32,0.50) !important; }
+.app [style*="rgba(255,255,255,0.40)"] { color: rgba(16,24,32,0.40) !important; }
+.app [style*="rgba(255,255,255,0.30)"] { color: rgba(16,24,32,0.35) !important; }
+
+/* SVG icons authored with color="#fff" become invisible on the light surface.
+   The Icon component renders white as stroke="#fff". Flip those to ink. */
+.app svg[stroke="#fff"] { stroke: #101820; }
+.app svg[fill="#fff"]   { fill: #101820; }
+
+/* Scopes that intentionally remain dark in light mode (dark photo overlays,
+   dark gradient avatar, tap-to-copy strip). Force --ink to white inside them
+   so any var(--ink) inline style still reads. */
+.car-card,
+.car-card *,
+.veh-hero,
+.veh-hero *,
+.topbar > div[style*="linear-gradient(135deg, #2a2a36"],
+.topbar > div[style*="linear-gradient(135deg, #2a2a36"] *,
+.scroll > div[style*="linear-gradient(135deg, #2a2a36"],
+.scroll > div[style*="linear-gradient(135deg, #2a2a36"] *,
+.card > div[style*="rgba(0,0,0,0.30)"],
+.card > div[style*="rgba(0,0,0,0.30)"] * {
+  --ink: #FFFFFF;
+  --ink-80: rgba(255,255,255,0.80);
+  --ink-65: rgba(255,255,255,0.65);
+  --ink-55: rgba(255,255,255,0.55);
+  --ink-40: rgba(255,255,255,0.40);
+  --ink-30: rgba(255,255,255,0.30);
+}
+
+/* LiveJob hero — 180px tall card with dark linear-gradient overlay and white
+   inline text. The browser-serialized form of the inline gradient contains
+   "linear-gradient(180deg, rgba(0, 0, 0, 0.1)" — match on that distinctive
+   substring. Force inline white text to remain white on top of the dark hero. */
+.scroll > div[style*="height: 180px"] [style*="color: rgb(255, 255, 255)"],
+.scroll > div[style*="height: 180px"] [style*="color:#FFFFFF"],
+.scroll > div[style*="height: 180px"] [style*="color: #FFFFFF"] {
+  color: #FFFFFF !important;
+}
+.scroll > div[style*="height: 180px"] [style*="rgba(255, 255, 255, 0.65)"],
+.scroll > div[style*="height: 180px"] [style*="rgba(255,255,255,0.65)"] {
+  color: rgba(255,255,255,0.65) !important;
+}
+
+/* But icons living on dark surfaces (car-card heroes, vehicle hero, partner
+   tap-to-copy strip, the dark profile gradient avatar) MUST stay white. */
+.car-card svg[stroke="#fff"],
+.veh-hero svg[stroke="#fff"],
+.tabbar svg[stroke="#fff"] { stroke: #FFFFFF; }
+.car-card svg[fill="#fff"],
+.veh-hero svg[fill="#fff"],
+.tabbar svg[fill="#fff"] { fill: #FFFFFF; }
+
+/* Discount card sits on a light bg now — its inline white text needs to be ink */
+.discount-card [style*="color:#fff"],
+.discount-card [style*="color: #fff"],
+.discount-card [style*="rgba(255,255,255,0.7)"],
+.discount-card [style*="rgba(255,255,255,0.65)"] { color: #101820 !important; }
+.discount-card [style*="rgba(255,255,255,0.55)"] { color: rgba(16,24,32,0.55) !important; }
+
+/* The garage greeting profile-circle: keep its inner text (initials) white because
+   the circle itself is a dark gradient. Override the catch-all above. */
+.topbar > .topbar-action[style*="linear-gradient"] { color: #FFFFFF !important; }
+.topbar > div[style*="linear-gradient(135deg, #2a2a36"] { color: #FFFFFF !important; }
+
+/* Profile screen big initials avatar — keep its dark gradient + white text */
+.scroll > div[style*="linear-gradient(135deg, #2a2a36"] { color: #FFFFFF !important; }
+
+/* Tap-to-copy strip on partner cards: its background is dark — needs white text back */
+.card [style*="background: \"rgba(0,0,0,0.30)\""] { color: #FFFFFF; }
+.card [style*="background: \"rgba(0,0,0,0.30)\""] [style*="color:#fff"],
+.card [style*="background: \"rgba(0,0,0,0.30)\""] [style*="color: #fff"] { color: #FFFFFF !important; }
+
+/* Aftercare service card — selected state */
+.scroll [style*="rgba(236,29,36,0.08)"] [style*="color:#fff"],
+.scroll [style*="rgba(236,29,36,0.08)"] [style*="color: #fff"] { color: #101820 !important; }
+
+/* ============================================================
+   FINAL OVERRIDES — highest specificity, last in file.
+   The membership card stays dark+white in light theme; nothing
+   from the catch-all rules above should darken its text.
+   ============================================================ */
+.app .member-card,
+.app .member-card * { color: #FFFFFF !important; }
+.app .member-card .eyebrow,
+.app .member-card [style*="--topaz-red"],
+.app .member-card [style*="topaz-red"] { color: var(--topaz-red) !important; }
+.app .member-card svg { stroke: #FFFFFF !important; }
+.app .member-card svg[fill]:not([fill="none"]) { fill: #FFFFFF !important; }
+
+/* Avatar circles (dark gradient) — initials must remain white */
+.app .topbar-action[style*="linear-gradient(135deg, #2a2a36"],
+.app .topbar-action[style*="linear-gradient(135deg, #2a2a36"] *,
+.app div[style*="linear-gradient(135deg, #2a2a36"][style*="border-radius: 999"],
+.app div[style*="linear-gradient(135deg, #2a2a36"][style*="border-radius: 999"] *,
+.app .manager-avatar,
+.app .manager-avatar * { color: #FFFFFF !important; }
+
+/* Active live-job card on Garage — has full dark gradient background overlay,
+   so its inline white text MUST stay white. The card is the only direct .scroll
+   child whose inline style includes a "rgba(236, 29, 36, 0.3)" border (browsers
+   serialize rgba with spaces and trim trailing zeros — match the live form). */
+.app .scroll > div[style*="rgba(236, 29, 36, 0.3)"],
+.app .scroll > div[style*="rgba(236, 29, 36, 0.3)"] * { color: #FFFFFF !important; }
+.app .scroll > div[style*="rgba(236, 29, 36, 0.3)"] svg[stroke] { stroke: #FFFFFF !important; }
+
+
+/* ───────── Standalone iOS-feel polish ───────── */
+html, body {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: none;
+}
+* { -webkit-tap-highlight-color: transparent; }
+input, textarea, [contenteditable="true"] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+.fullscreen-host {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background: #ECEEF1;
+  overflow: hidden;
+}
+.fullscreen-host .app {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.fullscreen-host .page {
+  padding-top: env(safe-area-inset-top, 0);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+.scroll, .page-content { -webkit-overflow-scrolling: touch; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script>window.__TOPAZ_SUPPRESS_MOUNT__ = true;</script>
+
+<script type="text/babel" data-presets="react">
+
+/* ═══ ios-frame.jsx ═══ */
+
+
+// iOS.jsx — Simplified iOS 26 (Liquid Glass) device frame
+// Based on the iOS 26 UI Kit + Figma status bar spec. No assets, no deps.
+// Exports: IOSDevice, IOSStatusBar, IOSNavBar, IOSGlassPill, IOSList, IOSListRow, IOSKeyboard
+
+// ─────────────────────────────────────────────────────────────
+// Status bar
+// ─────────────────────────────────────────────────────────────
+function IOSStatusBar({ dark = false, time = '9:41' }) {
+  const c = dark ? '#fff' : '#000';
+  return (
+    <div style={{
+      display: 'flex', gap: 154, alignItems: 'center', justifyContent: 'center',
+      padding: '21px 24px 19px', boxSizing: 'border-box',
+      position: 'relative', zIndex: 20, width: '100%',
+    }}>
+      <div style={{ flex: 1, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 1.5 }}>
+        <span style={{
+          fontFamily: '-apple-system, "SF Pro", system-ui', fontWeight: 590,
+          fontSize: 17, lineHeight: '22px', color: c,
+        }}>{time}</span>
+      </div>
+      <div style={{ flex: 1, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, paddingTop: 1, paddingRight: 1 }}>
+        <svg width="19" height="12" viewBox="0 0 19 12">
+          <rect x="0" y="7.5" width="3.2" height="4.5" rx="0.7" fill={c}/>
+          <rect x="4.8" y="5" width="3.2" height="7" rx="0.7" fill={c}/>
+          <rect x="9.6" y="2.5" width="3.2" height="9.5" rx="0.7" fill={c}/>
+          <rect x="14.4" y="0" width="3.2" height="12" rx="0.7" fill={c}/>
+        </svg>
+        <svg width="17" height="12" viewBox="0 0 17 12">
+          <path d="M8.5 3.2C10.8 3.2 12.9 4.1 14.4 5.6L15.5 4.5C13.7 2.7 11.2 1.5 8.5 1.5C5.8 1.5 3.3 2.7 1.5 4.5L2.6 5.6C4.1 4.1 6.2 3.2 8.5 3.2Z" fill={c}/>
+          <path d="M8.5 6.8C9.9 6.8 11.1 7.3 12 8.2L13.1 7.1C11.8 5.9 10.2 5.1 8.5 5.1C6.8 5.1 5.2 5.9 3.9 7.1L5 8.2C5.9 7.3 7.1 6.8 8.5 6.8Z" fill={c}/>
+          <circle cx="8.5" cy="10.5" r="1.5" fill={c}/>
+        </svg>
+        <svg width="27" height="13" viewBox="0 0 27 13">
+          <rect x="0.5" y="0.5" width="23" height="12" rx="3.5" stroke={c} strokeOpacity="0.35" fill="none"/>
+          <rect x="2" y="2" width="20" height="9" rx="2" fill={c}/>
+          <path d="M25 4.5V8.5C25.8 8.2 26.5 7.2 26.5 6.5C26.5 5.8 25.8 4.8 25 4.5Z" fill={c} fillOpacity="0.4"/>
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Liquid glass pill — blur + tint + shine
+// ─────────────────────────────────────────────────────────────
+function IOSGlassPill({ children, dark = false, style = {} }) {
+  return (
+    <div style={{
+      height: 44, minWidth: 44, borderRadius: 9999,
+      position: 'relative', overflow: 'hidden',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      boxShadow: dark
+        ? '0 2px 6px rgba(0,0,0,0.35), 0 6px 16px rgba(0,0,0,0.2)'
+        : '0 1px 3px rgba(0,0,0,0.07), 0 3px 10px rgba(0,0,0,0.06)',
+      ...style,
+    }}>
+      {/* blur + tint */}
+      <div style={{
+        position: 'absolute', inset: 0, borderRadius: 9999,
+        backdropFilter: 'blur(12px) saturate(180%)',
+        WebkitBackdropFilter: 'blur(12px) saturate(180%)',
+        background: dark ? 'rgba(120,120,128,0.28)' : 'rgba(255,255,255,0.5)',
+      }} />
+      {/* shine */}
+      <div style={{
+        position: 'absolute', inset: 0, borderRadius: 9999,
+        boxShadow: dark
+          ? 'inset 1.5px 1.5px 1px rgba(255,255,255,0.15), inset -1px -1px 1px rgba(255,255,255,0.08)'
+          : 'inset 1.5px 1.5px 1px rgba(255,255,255,0.7), inset -1px -1px 1px rgba(255,255,255,0.4)',
+        border: dark ? '0.5px solid rgba(255,255,255,0.15)' : '0.5px solid rgba(0,0,0,0.06)',
+      }} />
+      <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', padding: '0 4px' }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Navigation bar — glass pills + large title
+// ─────────────────────────────────────────────────────────────
+function IOSNavBar({ title = 'Title', dark = false, trailingIcon = true }) {
+  const muted = dark ? 'rgba(255,255,255,0.6)' : '#404040';
+  const text = dark ? '#fff' : '#000';
+  const pillIcon = (content) => (
+    <IOSGlassPill dark={dark}>
+      <div style={{ width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        {content}
+      </div>
+    </IOSGlassPill>
+  );
+  return (
+    <div style={{
+      display: 'flex', flexDirection: 'column', gap: 10,
+      paddingTop: 62, paddingBottom: 10, position: 'relative', zIndex: 5,
+    }}>
+      <div style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        padding: '0 16px',
+      }}>
+        {/* back chevron */}
+        {pillIcon(
+          <svg width="12" height="20" viewBox="0 0 12 20" fill="none" style={{ marginLeft: -1 }}>
+            <path d="M10 2L2 10l8 8" stroke={muted} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        )}
+        {/* trailing ellipsis */}
+        {trailingIcon && pillIcon(
+          <svg width="22" height="6" viewBox="0 0 22 6">
+            <circle cx="3" cy="3" r="2.5" fill={muted}/>
+            <circle cx="11" cy="3" r="2.5" fill={muted}/>
+            <circle cx="19" cy="3" r="2.5" fill={muted}/>
+          </svg>
+        )}
+      </div>
+      {/* large title */}
+      <div style={{
+        padding: '0 16px',
+        fontFamily: '-apple-system, system-ui',
+        fontSize: 34, fontWeight: 700, lineHeight: '41px',
+        color: text, letterSpacing: 0.4,
+      }}>{title}</div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Grouped list (inset card, r:26) + row (52px)
+// ─────────────────────────────────────────────────────────────
+function IOSListRow({ title, detail, icon, chevron = true, isLast = false, dark = false }) {
+  const text = dark ? '#fff' : '#000';
+  const sec = dark ? 'rgba(235,235,245,0.6)' : 'rgba(60,60,67,0.6)';
+  const ter = dark ? 'rgba(235,235,245,0.3)' : 'rgba(60,60,67,0.3)';
+  const sep = dark ? 'rgba(84,84,88,0.65)' : 'rgba(60,60,67,0.12)';
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center', minHeight: 52,
+      padding: '0 16px', position: 'relative',
+      fontFamily: '-apple-system, system-ui', fontSize: 17,
+      letterSpacing: -0.43,
+    }}>
+      {icon && (
+        <div style={{
+          width: 30, height: 30, borderRadius: 7, background: icon,
+          marginRight: 12, flexShrink: 0,
+        }} />
+      )}
+      <div style={{ flex: 1, color: text }}>{title}</div>
+      {detail && <span style={{ color: sec, marginRight: 6 }}>{detail}</span>}
+      {chevron && (
+        <svg width="8" height="14" viewBox="0 0 8 14" style={{ flexShrink: 0 }}>
+          <path d="M1 1l6 6-6 6" stroke={ter} strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      )}
+      {!isLast && (
+        <div style={{
+          position: 'absolute', bottom: 0, right: 0,
+          left: icon ? 58 : 16, height: 0.5, background: sep,
+        }} />
+      )}
+    </div>
+  );
+}
+
+function IOSList({ header, children, dark = false }) {
+  const hc = dark ? 'rgba(235,235,245,0.6)' : 'rgba(60,60,67,0.6)';
+  const bg = dark ? '#1C1C1E' : '#fff';
+  return (
+    <div>
+      {header && (
+        <div style={{
+          fontFamily: '-apple-system, system-ui', fontSize: 13,
+          color: hc, textTransform: 'uppercase',
+          padding: '8px 36px 6px', letterSpacing: -0.08,
+        }}>{header}</div>
+      )}
+      <div style={{
+        background: bg, borderRadius: 26,
+        margin: '0 16px', overflow: 'hidden',
+      }}>{children}</div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Device frame
+// ─────────────────────────────────────────────────────────────
+function IOSDevice({
+  children, width = 402, height = 874, dark = false,
+  title, keyboard = false,
+}) {
+  return (
+    <div style={{
+      width, height, borderRadius: 48, overflow: 'hidden',
+      position: 'relative', background: dark ? '#000' : '#F2F2F7',
+      boxShadow: '0 40px 80px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.12)',
+      fontFamily: '-apple-system, system-ui, sans-serif',
+      WebkitFontSmoothing: 'antialiased',
+    }}>
+      {/* dynamic island */}
+      <div style={{
+        position: 'absolute', top: 11, left: '50%', transform: 'translateX(-50%)',
+        width: 126, height: 37, borderRadius: 24, background: '#000', zIndex: 50,
+      }} />
+      {/* status bar (absolute) */}
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 }}>
+        <IOSStatusBar dark={dark} />
+      </div>
+      {/* nav + content */}
+      <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+        {title !== undefined && <IOSNavBar title={title} dark={dark} />}
+        <div style={{ flex: 1, overflow: 'auto' }}>{children}</div>
+        {keyboard && <IOSKeyboard dark={dark} />}
+      </div>
+      {/* home indicator — always on top */}
+      <div style={{
+        position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 60,
+        height: 34, display: 'flex', justifyContent: 'center', alignItems: 'flex-end',
+        paddingBottom: 8, pointerEvents: 'none',
+      }}>
+        <div style={{
+          width: 139, height: 5, borderRadius: 100,
+          background: dark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.25)',
+        }} />
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Keyboard — iOS 26 liquid glass
+// ─────────────────────────────────────────────────────────────
+function IOSKeyboard({ dark = false }) {
+  const glyph = dark ? 'rgba(255,255,255,0.7)' : '#595959';
+  const sugg = dark ? 'rgba(255,255,255,0.6)' : '#333';
+  const keyBg = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.85)';
+
+  // special-key icons
+  const icons = {
+    shift: <svg width="19" height="17" viewBox="0 0 19 17"><path d="M9.5 1L1 9.5h4.5V16h8V9.5H18L9.5 1z" fill={glyph}/></svg>,
+    del: <svg width="23" height="17" viewBox="0 0 23 17"><path d="M7 1h13a2 2 0 012 2v11a2 2 0 01-2 2H7l-6-7.5L7 1z" fill="none" stroke={glyph} strokeWidth="1.6" strokeLinejoin="round"/><path d="M10 5l7 7M17 5l-7 7" stroke={glyph} strokeWidth="1.6" strokeLinecap="round"/></svg>,
+    ret: <svg width="20" height="14" viewBox="0 0 20 14"><path d="M18 1v6H4m0 0l4-4M4 7l4 4" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  };
+
+  const key = (content, { w, flex, ret, fs = 25, k } = {}) => (
+    <div key={k} style={{
+      height: 42, borderRadius: 8.5,
+      flex: flex ? 1 : undefined, width: w, minWidth: 0,
+      background: ret ? '#08f' : keyBg,
+      boxShadow: '0 1px 0 rgba(0,0,0,0.075)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      fontFamily: '-apple-system, "SF Compact", system-ui',
+      fontSize: fs, fontWeight: 458, color: ret ? '#fff' : glyph,
+    }}>{content}</div>
+  );
+
+  const row = (keys, pad = 0) => (
+    <div style={{ display: 'flex', gap: 6.5, justifyContent: 'center', padding: `0 ${pad}px` }}>
+      {keys.map(l => key(l, { flex: true, k: l }))}
+    </div>
+  );
+
+  return (
+    <div style={{
+      position: 'relative', zIndex: 15, borderRadius: 27, overflow: 'hidden',
+      padding: '11px 0 2px',
+      display: 'flex', flexDirection: 'column', alignItems: 'center',
+      boxShadow: dark
+        ? '0 -2px 20px rgba(0,0,0,0.09)'
+        : '0 -1px 6px rgba(0,0,0,0.018), 0 -3px 20px rgba(0,0,0,0.012)',
+    }}>
+      {/* liquid glass bg — same recipe as nav pills */}
+      <div style={{
+        position: 'absolute', inset: 0, borderRadius: 27,
+        backdropFilter: 'blur(12px) saturate(180%)',
+        WebkitBackdropFilter: 'blur(12px) saturate(180%)',
+        background: dark ? 'rgba(120,120,128,0.14)' : 'rgba(255,255,255,0.25)',
+      }} />
+      <div style={{
+        position: 'absolute', inset: 0, borderRadius: 27,
+        boxShadow: dark
+          ? 'inset 1.5px 1.5px 1px rgba(255,255,255,0.15)'
+          : 'inset 1.5px 1.5px 1px rgba(255,255,255,0.7), inset -1px -1px 1px rgba(255,255,255,0.4)',
+        border: dark ? '0.5px solid rgba(255,255,255,0.15)' : '0.5px solid rgba(0,0,0,0.06)',
+        pointerEvents: 'none',
+      }} />
+
+      {/* autocorrect bar */}
+      <div style={{
+        display: 'flex', gap: 20, alignItems: 'center',
+        padding: '8px 22px 13px', width: '100%', boxSizing: 'border-box',
+        position: 'relative',
+      }}>
+        {['"The"', 'the', 'to'].map((w, i) => (
+          <React.Fragment key={i}>
+            {i > 0 && <div style={{ width: 1, height: 25, background: '#ccc', opacity: 0.3 }} />}
+            <div style={{
+              flex: 1, textAlign: 'center',
+              fontFamily: '-apple-system, system-ui', fontSize: 17,
+              color: sugg, letterSpacing: -0.43, lineHeight: '22px',
+            }}>{w}</div>
+          </React.Fragment>
+        ))}
+      </div>
+
+      {/* key layout */}
+      <div style={{
+        display: 'flex', flexDirection: 'column', gap: 13,
+        padding: '0 6.5px', width: '100%', boxSizing: 'border-box',
+        position: 'relative',
+      }}>
+        {row(['q','w','e','r','t','y','u','i','o','p'])}
+        {row(['a','s','d','f','g','h','j','k','l'], 20)}
+        <div style={{ display: 'flex', gap: 14.25, alignItems: 'center' }}>
+          {key(icons.shift, { w: 45, k: 'shift' })}
+          <div style={{ display: 'flex', gap: 6.5, flex: 1 }}>
+            {['z','x','c','v','b','n','m'].map(l => key(l, { flex: true, k: l }))}
+          </div>
+          {key(icons.del, { w: 45, k: 'del' })}
+        </div>
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          {key('ABC', { w: 92.25, fs: 18, k: 'abc' })}
+          {key('', { flex: true, k: 'space' })}
+          {key(icons.ret, { w: 92.25, ret: true, k: 'ret' })}
+        </div>
+      </div>
+
+      {/* bottom spacer (emoji+mic area, icons omitted) */}
+      <div style={{ height: 56, width: '100%', position: 'relative' }} />
+    </div>
+  );
+}
+
+Object.assign(window, {
+  IOSDevice, IOSStatusBar, IOSNavBar, IOSGlassPill, IOSList, IOSListRow, IOSKeyboard,
+});
+
+
+/* ═══ data.jsx ═══ */
+
+// Mock data for the Topaz OS customer app
+// Persona: James Whitmore — collector, member since 2019, 4 supercars + 1 in studio
+
+const TOPAZ_DATA = {
+  user: {
+    name: "James Whitmore",
+    firstName: "James",
+    initials: "JW",
+    memberSince: "2019",
+    tier: "Connoisseur",
+    tierIndex: 3,           // 0 Bronze, 1 Silver, 2 Gold, 3 Connoisseur, 4 Founder's Circle
+    homeStudioId: "battersea",
+    email: "j.whitmore@privatemail.co.uk",
+    phone: "+44 7700 900 184",
+    address: "12 Eaton Square, Belgravia, London SW1W 9DH",
+    accountManagerId: "ed-baines",
+    lifetimeCars: 7,
+    lifetimeSpend: 184500,
+    eventsAttended: 4,
+  },
+
+  tiers: [
+    { id: "bronze", name: "Bronze", min: 1, perks: ["Members-only directory", "Standard partner rates", "Annual inspection reminders"] },
+    { id: "silver", name: "Silver", min: 2, perks: ["10% partner uplift", "Priority studio booking", "Owners' newsletter"] },
+    { id: "gold",   name: "Gold",   min: 3, perks: ["20% partner uplift", "Quarterly events invite", "Concierge introductions"] },
+    { id: "connoisseur", name: "Connoisseur", min: 5, perks: ["Best-in-class partner rates", "Founder's films & first-looks", "Named account manager", "Pre-launch product access", "Goodwood / Modena access"] },
+    { id: "founders", name: "Founder's Circle", min: 10, perks: ["Lifetime locked rates", "Factory visits with Nabil", "Bespoke commissions"] },
+  ],
+
+  accountManagers: [
+    {
+      id: "ed-baines",
+      name: "Edward Baines",
+      role: "Senior Client Lead — Battersea",
+      initials: "EB",
+      tone: "linear-gradient(135deg, #2a2a36 0%, #16161e 100%)",
+      tenure: "With Topaz since 2017",
+      direct: "+44 20 7946 0918",
+      whatsapp: "+44 7700 900 901",
+      email: "edward.baines@topazdetailing.co.uk",
+    },
+  ],
+
+  vehicles: [
+    {
+      id: "sf90",
+      year: "2024",
+      make: "Ferrari",
+      model: "SF90 Stradale",
+      nickname: "The Hybrid",
+      reg: "SF90 JW",
+      vin: "ZFF95NLA8R0291847",
+      colour: "Rosso Corsa",
+      mileage: "2,847",
+      hero: "linear-gradient(135deg, #1a0508 0%, #4a0a12 30%, #8a0e1a 55%, #2a0508 100%)",
+      accent: "#C8171D",
+      paintReadings: { avg: 142, panels: 11, taken: "14 Mar 2024" }, // microns
+      gallery: [
+        { id: "g1", kind: "video", label: "Handover film", duration: "1:42", tone: "linear-gradient(135deg,#1a0508,#4a0a12 60%,#8a0e1a)" },
+        { id: "g2", kind: "image", label: "Front 3/4 — post collection", tone: "linear-gradient(135deg,#1a0508,#3a0810 70%,#6a0c14)" },
+        { id: "g3", kind: "image", label: "Rear quarter — booth", tone: "linear-gradient(135deg,#0a0306,#2a0508 60%,#4a0a12)" },
+        { id: "g4", kind: "image", label: "Engine bay reveal", tone: "linear-gradient(135deg,#0a0a0d,#2a0508 80%,#5a0a12)" },
+      ],
+      treatments: [
+        { id: "ppf", name: "TopazSkin PPF — Full Body", date: "14 Mar 2024", studio: "Battersea", status: "active", warrantyYears: 10, layers: ["Front bumper","Bonnet","Front wings","Sills","Rear bumper","Doors","A-pillars","Mirrors","Headlights"] },
+        { id: "cer", name: "Ceramic Coating — 9H", date: "14 Mar 2024", studio: "Battersea", status: "active", warrantyYears: 5 },
+        { id: "int", name: "Interior Protection", date: "14 Mar 2024", studio: "Battersea", status: "active", warrantyYears: 5 },
+        { id: "wheel", name: "Wheel Face Coating", date: "14 Mar 2024", studio: "Battersea", status: "active", warrantyYears: 2 },
+      ],
+      panelCoverage: {
+        // Each panel: % covered + film grade. Used to render a coverage map.
+        front: { label: "Front bumper", pct: 100, film: "TopazSkin Pro 250µm" },
+        bonnet: { label: "Bonnet", pct: 100, film: "TopazSkin Pro 250µm" },
+        wings: { label: "Front wings", pct: 100, film: "TopazSkin Pro 250µm" },
+        doors: { label: "Doors", pct: 100, film: "TopazSkin Pro 200µm" },
+        sills: { label: "Sills", pct: 100, film: "TopazSkin Pro 250µm" },
+        roof: { label: "Roof", pct: 0, film: null },
+        rearQuarters: { label: "Rear quarters", pct: 60, film: "TopazSkin Pro 200µm — leading edge" },
+        rear: { label: "Rear bumper", pct: 100, film: "TopazSkin Pro 250µm" },
+      },
+      nextService: "14 Sep 2026",
+      warrantyExpires: "14 Mar 2034",
+      transferable: true,
+      location: "with-customer",
+    },
+    {
+      id: "750s",
+      year: "2024",
+      make: "McLaren",
+      model: "750S Spider",
+      nickname: "The Roadster",
+      reg: "MC 750",
+      vin: "SBM14DCAXNW750291",
+      colour: "Volcano Yellow",
+      mileage: "1,204",
+      hero: "linear-gradient(135deg, #0a0a0d 0%, #1a1a22 40%, #3a3a45 65%, #0a0a0d 100%)",
+      accent: "#F5C400",
+      paintReadings: { avg: 138, panels: 10, taken: "02 Aug 2024" },
+      gallery: [
+        { id: "g1", kind: "video", label: "Handover film", duration: "2:08", tone: "linear-gradient(135deg,#0a0a0d,#1a1a22 60%,#3a3a45)" },
+        { id: "g2", kind: "image", label: "Profile — sunset", tone: "linear-gradient(135deg,#0a0a0d,#2a2a35 70%,#F5C400)" },
+        { id: "g3", kind: "image", label: "Detail — splitter", tone: "linear-gradient(135deg,#0a0a0d,#1a1a22 80%,#5a5a65)" },
+      ],
+      treatments: [
+        { id: "ppf", name: "TopazSkin PPF — Track Pack", date: "02 Aug 2024", studio: "Manchester", status: "active", warrantyYears: 10 },
+        { id: "cer", name: "Ceramic Coating — 9H", date: "02 Aug 2024", studio: "Manchester", status: "active", warrantyYears: 5 },
+        { id: "main", name: "Maintenance Detail", date: "11 Feb 2026", studio: "Battersea", status: "completed", warrantyYears: 0 },
+      ],
+      panelCoverage: {
+        front: { label: "Front bumper", pct: 100, film: "TopazSkin Pro 250µm" },
+        bonnet: { label: "Bonnet", pct: 100, film: "TopazSkin Pro 250µm" },
+        wings: { label: "Front wings", pct: 100, film: "TopazSkin Pro 250µm" },
+        doors: { label: "Doors", pct: 60, film: "TopazSkin Pro 200µm — front edge" },
+        sills: { label: "Sills", pct: 100, film: "TopazSkin Pro 250µm" },
+        roof: { label: "Roof", pct: 0, film: null },
+        rearQuarters: { label: "Rear quarters", pct: 40, film: "Stone-chip strip only" },
+        rear: { label: "Rear bumper", pct: 100, film: "TopazSkin Pro 250µm" },
+      },
+      nextService: "11 Aug 2026",
+      warrantyExpires: "02 Aug 2034",
+      transferable: true,
+      location: "with-customer",
+    },
+    {
+      id: "gt3rs",
+      year: "2023",
+      make: "Porsche",
+      model: "911 GT3 RS",
+      nickname: "Weekend",
+      reg: "GT3 RS",
+      vin: "WP0AF2A95PS280011",
+      colour: "Shark Blue",
+      mileage: "4,612",
+      hero: "linear-gradient(135deg, #04111c 0%, #082236 35%, #1c4870 60%, #04111c 100%)",
+      accent: "#3A6FA8",
+      paintReadings: { avg: 135, panels: 12, taken: "20 Sep 2023" },
+      gallery: [
+        { id: "g1", kind: "video", label: "Handover film", duration: "1:54", tone: "linear-gradient(135deg,#04111c,#082236 60%,#1c4870)" },
+        { id: "g2", kind: "image", label: "Front — Goodwood paddock", tone: "linear-gradient(135deg,#04111c,#0a2a4a 70%,#2c5d90)" },
+        { id: "g3", kind: "image", label: "Rear — wing detail", tone: "linear-gradient(135deg,#04111c,#082236 80%,#1c4870)" },
+      ],
+      treatments: [
+        { id: "ppf", name: "TopazSkin PPF — Full Body", date: "20 Sep 2023", studio: "Battersea", status: "active", warrantyYears: 10 },
+        { id: "cer", name: "Ceramic Coating — 9H", date: "20 Sep 2023", studio: "Battersea", status: "active", warrantyYears: 5 },
+        { id: "wheel", name: "Wheel Face Coating", date: "20 Sep 2023", studio: "Battersea", status: "active", warrantyYears: 2 },
+        { id: "main", name: "Maintenance Detail", date: "08 Oct 2025", studio: "Battersea", status: "completed", warrantyYears: 0 },
+      ],
+      panelCoverage: {
+        front: { label: "Front bumper", pct: 100, film: "TopazSkin Pro 250µm" },
+        bonnet: { label: "Bonnet", pct: 100, film: "TopazSkin Pro 250µm" },
+        wings: { label: "Front wings", pct: 100, film: "TopazSkin Pro 250µm" },
+        doors: { label: "Doors", pct: 100, film: "TopazSkin Pro 200µm" },
+        sills: { label: "Sills", pct: 100, film: "TopazSkin Pro 250µm" },
+        roof: { label: "Roof", pct: 100, film: "TopazSkin Pro 200µm" },
+        rearQuarters: { label: "Rear quarters", pct: 100, film: "TopazSkin Pro 200µm" },
+        rear: { label: "Rear bumper", pct: 100, film: "TopazSkin Pro 250µm" },
+      },
+      nextService: "08 Apr 2026",
+      warrantyExpires: "20 Sep 2033",
+      transferable: true,
+      location: "with-customer",
+    },
+    {
+      id: "revuelto",
+      year: "2025",
+      make: "Lamborghini",
+      model: "Revuelto",
+      nickname: "Verde",
+      reg: "REV 25",
+      vin: "ZHWUF6ZF1NLA00427",
+      colour: "Verde Mantis",
+      mileage: "612",
+      hero: "linear-gradient(135deg, #03110a 0%, #0a2a18 35%, #1f5c34 60%, #03110a 100%)",
+      accent: "#39A35E",
+      paintReadings: { avg: 145, panels: 11, taken: "18 Jan 2026" },
+      gallery: [
+        { id: "g1", kind: "video", label: "Handover film", duration: "2:24", tone: "linear-gradient(135deg,#03110a,#0a2a18 60%,#1f5c34)" },
+        { id: "g2", kind: "image", label: "Front — studio", tone: "linear-gradient(135deg,#03110a,#0a2a18 70%,#39A35E)" },
+        { id: "g3", kind: "image", label: "Rear — V12", tone: "linear-gradient(135deg,#03110a,#0a2a18 80%,#1f5c34)" },
+      ],
+      treatments: [
+        { id: "ppf", name: "TopazSkin PPF — Full Body", date: "18 Jan 2026", studio: "Battersea", status: "active", warrantyYears: 10 },
+        { id: "cer", name: "Ceramic Coating — 9H", date: "18 Jan 2026", studio: "Battersea", status: "active", warrantyYears: 5 },
+        { id: "int", name: "Interior Protection", date: "18 Jan 2026", studio: "Battersea", status: "active", warrantyYears: 5 },
+        { id: "wheel", name: "Wheel Face Coating", date: "18 Jan 2026", studio: "Battersea", status: "active", warrantyYears: 2 },
+        { id: "cust", name: "Customise — Satin Finish", date: "18 Jan 2026", studio: "Battersea", status: "active", warrantyYears: 5 },
+      ],
+      panelCoverage: {
+        front: { label: "Front bumper", pct: 100, film: "TopazSkin Pro 250µm + Satin" },
+        bonnet: { label: "Bonnet", pct: 100, film: "TopazSkin Pro 250µm + Satin" },
+        wings: { label: "Front wings", pct: 100, film: "TopazSkin Pro 250µm + Satin" },
+        doors: { label: "Doors", pct: 100, film: "TopazSkin Pro 200µm + Satin" },
+        sills: { label: "Sills", pct: 100, film: "TopazSkin Pro 250µm + Satin" },
+        roof: { label: "Roof", pct: 100, film: "TopazSkin Pro 200µm + Satin" },
+        rearQuarters: { label: "Rear quarters", pct: 100, film: "TopazSkin Pro 200µm + Satin" },
+        rear: { label: "Rear bumper", pct: 100, film: "TopazSkin Pro 250µm + Satin" },
+      },
+      nextService: "18 Jul 2026",
+      warrantyExpires: "18 Jan 2036",
+      transferable: false,
+      newDelivery: true,
+      location: "with-customer",
+    },
+    // The car currently in studio — drives Live Job Feed
+    {
+      id: "huracan",
+      year: "2022",
+      make: "Lamborghini",
+      model: "Huracán STO",
+      nickname: "Track car",
+      reg: "STO 22",
+      vin: "ZHWUS3ZF7NLA00118",
+      colour: "Arancio Xanto",
+      mileage: "8,940",
+      hero: "linear-gradient(135deg, #1c0d02 0%, #4a1f04 35%, #c45a14 60%, #1c0d02 100%)",
+      accent: "#E5731A",
+      paintReadings: { avg: 132, panels: 10, taken: "06 May 2026" },
+      gallery: [
+        { id: "g1", kind: "image", label: "Pre-PDI — front", tone: "linear-gradient(135deg,#1c0d02,#4a1f04 70%,#c45a14)" },
+      ],
+      treatments: [
+        { id: "ppf-pending", name: "TopazSkin PPF — Track Pack", date: "In progress", studio: "Battersea", status: "in-progress", warrantyYears: 10 },
+        { id: "cer-pending", name: "Ceramic Coating — 9H", date: "Scheduled", studio: "Battersea", status: "scheduled", warrantyYears: 5 },
+      ],
+      panelCoverage: null,
+      nextService: null,
+      warrantyExpires: null,
+      transferable: true,
+      location: "in-studio",
+      activeJobId: "job-2026-118",
+    },
+  ],
+
+  liveJobs: {
+    "job-2026-118": {
+      vehicleId: "huracan",
+      title: "TopazSkin PPF · Ceramic 9H · Track Pack",
+      studio: "Battersea",
+      bookedIn: "Mon 04 May",
+      estimatedReady: "Fri 15 May",
+      status: "in-bay",            // booked, collection, arrived, in-bay, in-booth, qc, ready
+      stages: [
+        { id: "booked",    label: "Booked",                done: true,  at: "21 Apr · 10:14" },
+        { id: "collection", label: "Collection scheduled", done: true,  at: "29 Apr · Ed Baines" },
+        { id: "arrived",   label: "Arrived at Battersea",  done: true,  at: "04 May · 09:22" },
+        { id: "in-bay",    label: "In bay — preparation",  done: true,  at: "06 May · 11:40", current: true },
+        { id: "in-booth",  label: "In booth — film & cure",done: false },
+        { id: "qc",        label: "Quality check",         done: false },
+        { id: "ready",     label: "Ready for collection",  done: false },
+      ],
+      updates: [
+        {
+          id: "u1",
+          at: "04 May · 09:24",
+          author: "Ed Baines",
+          authorRole: "Account Manager",
+          authorInitials: "EB",
+          authorTone: "linear-gradient(135deg,#2a2a36,#16161e)",
+          kind: "note",
+          body: "Huracán with us. Light road grime, no transit damage — all panels clear. We'll start the wash and decontamination this afternoon and share the PDI report tomorrow.",
+          reactions: { love: 1, question: 0 },
+        },
+        {
+          id: "u2",
+          at: "05 May · 14:08",
+          author: "Marco Reilly",
+          authorRole: "Lead Technician",
+          authorInitials: "MR",
+          authorTone: "linear-gradient(135deg,#1f3a2a,#0a1a14)",
+          kind: "photo",
+          mediaTone: "linear-gradient(135deg,#1c0d02 0%,#4a1f04 50%,#c45a14 100%)",
+          mediaCount: 3,
+          body: "Decontamination complete. Paint thickness readings averaged 132µm — well within Lamborghini OE spec. Logged across 10 panels. Stripping the front for 250µm film tomorrow.",
+          reactions: { love: 2, question: 0 },
+        },
+        {
+          id: "u3",
+          at: "06 May · 11:42",
+          author: "Marco Reilly",
+          authorRole: "Lead Technician",
+          authorInitials: "MR",
+          authorTone: "linear-gradient(135deg,#1f3a2a,#0a1a14)",
+          kind: "video",
+          mediaTone: "linear-gradient(135deg,#0c0501 0%,#2a1004 60%,#7a3110 100%)",
+          mediaDuration: "0:38",
+          body: "Front bumper film alignment — happy with the seam down the splitter. Will share the bonnet wrap once cured.",
+          reactions: { love: 4, question: 1 },
+          customerReply: { at: "06 May · 12:15", body: "Looks superb. Same edge wrap detail as the SF90?" },
+          staffReply:    { at: "06 May · 12:31", author: "Marco Reilly", body: "Same spec, same hands. Will send a comparison shot tomorrow." },
+        },
+      ],
+    },
+  },
+
+  partners: [
+    {
+      id: "insurance",
+      category: "Insurance",
+      tagline: "Specialist cover for collectors",
+      icon: "shield",
+      partners: [
+        { name: "Hagerty", desc: "Agreed-value classic & supercar cover", discount: "15%", code: "TOPAZ-HAG-15" },
+        { name: "Lockton Performance", desc: "Multi-vehicle fleet underwriting", discount: "12%", code: "TOPAZ-LP-12" },
+        { name: "Adrian Flux Prestige", desc: "Trackday & event extensions", discount: "10%", code: "TOPAZ-AF-10" },
+      ],
+    },
+    {
+      id: "finance",
+      category: "Finance",
+      tagline: "Bespoke supercar finance",
+      icon: "wallet",
+      partners: [
+        { name: "JBR Capital", desc: "High-value asset finance to £5M", discount: "0.4% APR", code: "TOPAZ-JBR" },
+        { name: "Magnitude Finance", desc: "Hire purchase & balloon", discount: "0.3% APR", code: "TOPAZ-MAG" },
+        { name: "Coutts Private", desc: "Lombard lending against assets", discount: "Pref. rates", code: "Concierge intro" },
+      ],
+    },
+    {
+      id: "storage",
+      category: "Storage",
+      tagline: "Climate-controlled, 24/7 monitored",
+      icon: "warehouse",
+      partners: [
+        { name: "Windrush", desc: "Mayfair & Cotswolds underground", discount: "20%", code: "TOPAZ-WND-20" },
+        { name: "The Classic Motor Hub", desc: "Bibury — workshops on-site", discount: "15%", code: "TOPAZ-CMH-15" },
+      ],
+    },
+    {
+      id: "track",
+      category: "Track & Experiences",
+      tagline: "Circuits, tuition, road tours",
+      icon: "flag",
+      partners: [
+        { name: "Goodwood Road & Racing", desc: "Members track days, FoS access", discount: "Priority access", code: "Concierge intro" },
+        { name: "Ascari Race Resort", desc: "Marbella circuit residency", discount: "10%", code: "TOPAZ-ASC-10" },
+        { name: "Modena Cento Ore", desc: "Italian historic road event", discount: "Early entry", code: "Concierge intro" },
+      ],
+    },
+    {
+      id: "transport",
+      category: "Transport",
+      tagline: "Enclosed, GPS-tracked, insured",
+      icon: "truck",
+      partners: [
+        { name: "Cars Europe", desc: "Enclosed door-to-door, EU+UK", discount: "15%", code: "TOPAZ-CE-15" },
+        { name: "DHL Motorsports", desc: "Air freight global", discount: "Pref. rates", code: "Concierge intro" },
+      ],
+    },
+    {
+      id: "lifestyle",
+      category: "Lifestyle",
+      tagline: "Hotels, watches, tailoring",
+      icon: "diamond",
+      partners: [
+        { name: "Aman Hotels", desc: "Garage-included rates worldwide", discount: "Member rate", code: "TOPAZ-AMAN" },
+        { name: "A. Lange & Söhne", desc: "Private salon visits, Glashütte", discount: "Concierge", code: "Concierge intro" },
+        { name: "Huntsman Savile Row", desc: "Bespoke driving suits", discount: "10%", code: "TOPAZ-HSM-10" },
+      ],
+    },
+    {
+      id: "tyres",
+      category: "Tyres & Wheels",
+      tagline: "Refits, refurbs, OEM-spec",
+      icon: "circle",
+      partners: [
+        { name: "Michelin Track Connect", desc: "OE-spec compounds, fitted at studio", discount: "12%", code: "TOPAZ-MIC-12" },
+        { name: "Lepson Refurbishment", desc: "Wheel refurb & forging repair", discount: "20%", code: "TOPAZ-LEP-20" },
+      ],
+    },
+  ],
+
+  events: [
+    { id: "e1", title: "Goodwood Members' Track Day", date: "12 Jun 2026", location: "Goodwood Motor Circuit", spaces: 4, tone: "linear-gradient(135deg,#0a1c2a,#1a3a5a)" },
+    { id: "e2", title: "Topaz Battersea — Owners' Dinner", date: "27 Jun 2026", location: "London — Battersea Studio", spaces: "By invitation", tone: "linear-gradient(135deg,#1a0508,#4a0a12)" },
+    { id: "e3", title: "Ferrari Tailor Made — preview", date: "18 Jul 2026", location: "Maranello", spaces: 8, tone: "linear-gradient(135deg,#0a0a0d,#2a0508 70%,#5a0a12)" },
+  ],
+
+  films: [
+    { id: "f1", title: "How TopazSkin Pro is engineered", duration: "8:24", tone: "linear-gradient(135deg,#101820,#2a2a36)", chapter: "Founder's films" },
+    { id: "f2", title: "Inside Battersea — a working day", duration: "12:08", tone: "linear-gradient(135deg,#1a0508,#4a0a12)", chapter: "Studio films" },
+    { id: "f3", title: "Customise — what's possible", duration: "6:11", tone: "linear-gradient(135deg,#03110a,#0a2a18 70%,#1f5c34)", chapter: "New product" },
+  ],
+
+  careLibrary: [
+    { id: "c1", surface: "TopazSkin PPF", icon: "film", body: "Hand-wash only with pH-neutral shampoo. Avoid pressure-washers under 14 days. Two-bucket method, microfibre mitts. Decontaminate annually with iron-fall remover.", windows: [{ at: "First 14 days", note: "No pressure wash. Hand rinse only." }, { at: "First 4 weeks", note: "No automated car wash, no clay bar." }] },
+    { id: "c2", surface: "Ceramic 9H Coating", icon: "shield", body: "Self-cleaning hydrophobic layer. Top-up every 3 years to maintain warranty. Avoid acidic wheel cleaners; alkaline-free shampoos only.", windows: [{ at: "First 7 days", note: "No wash — coating cures." }, { at: "Every 3 years", note: "Top-up appointment recommended." }] },
+    { id: "c3", surface: "Interior Protection", icon: "couch", body: "Spills wipe clean with a damp microfibre. For leather, condition every 6 months with the Topaz aftercare kit. Avoid alcohol-based wipes.", windows: [] },
+    { id: "c4", surface: "Wheel Face Coating", icon: "circle", body: "Brake-dust releases under low-pressure rinse. Use only Topaz-approved wheel cleaner. Re-application every 18-24 months.", windows: [{ at: "First 24 hours", note: "Avoid heavy braking — coating cures." }] },
+    { id: "c5", surface: "Glass", icon: "diamond", body: "Hydrophobic coating sheds water above 30mph. Replace wiper blades every 12 months. Avoid ammonia-based glass cleaners.", windows: [] },
+  ],
+
+  reminders: [
+    { id: "r1", when: "08 Apr 2026", car: "gt3rs", title: "Annual maintenance detail",     kind: "service",  status: "due-soon" },
+    { id: "r2", when: "14 Sep 2026", car: "sf90",  title: "Annual inspection — complimentary", kind: "service", status: "scheduled" },
+    { id: "r3", when: "01 Oct 2026", car: "sf90",  title: "Wheel coating top-up window", kind: "topup",    status: "scheduled" },
+    { id: "r4", when: "18 Jan 2027", car: "revuelto", title: "Customise — first-year inspection", kind: "service", status: "scheduled" },
+    { id: "r5", when: "20 Sep 2028", car: "gt3rs", title: "Ceramic coating — 5yr top-up", kind: "topup",    status: "scheduled" },
+  ],
+
+  approvedWashers: [
+    { id: "w1", name: "Topaz Battersea — Express Wash",  city: "London",     distance: "0.4 mi", rating: 5.0, hours: "Mon-Sat · 09-18", featured: true },
+    { id: "w2", name: "Aristocrat Hand Wash — Mayfair",  city: "London",     distance: "1.8 mi", rating: 4.9, hours: "Daily · 08-19" },
+    { id: "w3", name: "The Detail Lab — Chelsea",        city: "London",     distance: "2.6 mi", rating: 4.8, hours: "Mon-Sat · 09-19" },
+    { id: "w4", name: "Pro-Valet Cotswolds",             city: "Bibury",     distance: "92 mi",  rating: 4.9, hours: "By appointment" },
+    { id: "w5", name: "Garage du Lac — Geneva",          city: "Geneva",     distance: "Intl",   rating: 4.9, hours: "By appointment" },
+  ],
+
+  studios: [
+    { id: "battersea",  name: "London — Battersea",  region: "UK",    address: "Arches 12-14, Stewart's Road, SW8",      phone: "+44 20 7946 0918", manager: "Edward Baines",    hours: "Mon-Sat · 08-19", lat: 51.476, lng: -0.151 },
+    { id: "manchester", name: "Manchester — Trafford", region: "UK",  address: "Unit 8, Trafford Park, M17",              phone: "+44 161 200 1184", manager: "Sophie Allerton",  hours: "Mon-Sat · 08-18", lat: 53.471, lng: -2.293 },
+    { id: "cotswolds",  name: "Cotswolds — Bibury",   region: "UK",   address: "The Classic Motor Hub, GL7",              phone: "+44 1285 800 100", manager: "Henry Pearce",     hours: "Tue-Sat · 09-17", lat: 51.760, lng: -1.834 },
+    { id: "edinburgh",  name: "Edinburgh — Leith",    region: "UK",   address: "Constitution Street, EH6",                phone: "+44 131 555 0184", manager: "Iain MacLeod",     hours: "Mon-Fri · 09-18", lat: 55.972, lng: -3.166 },
+    { id: "guildford",  name: "Guildford — Tyrrellsford", region: "UK", address: "Tyrrellsford Estate, GU2",              phone: "+44 1483 900 184", manager: "Olivia Beaumont",  hours: "Mon-Sat · 09-18", lat: 51.235, lng: -0.581 },
+    { id: "birmingham", name: "Birmingham — Aston",   region: "UK",   address: "Aston Cross Business Park, B6",            phone: "+44 121 555 0184", manager: "Daniel Hosseini",  hours: "Mon-Fri · 09-18", lat: 52.500, lng: -1.879 },
+    { id: "monaco",     name: "Monaco",               region: "International", address: "Quai des États-Unis",            phone: "+377 99 99 1184",  manager: "Pierre Lefèvre",   hours: "Mon-Sat · 09-19", lat: 43.738, lng: 7.424 },
+    { id: "geneva",     name: "Geneva",               region: "International", address: "Route de Frontenex 60",          phone: "+41 22 555 0184",  manager: "Lukas Albrecht",   hours: "Mon-Sat · 09-18", lat: 46.204, lng: 6.143 },
+    { id: "dubai",      name: "Dubai — Al Quoz",       region: "International", address: "Al Quoz Industrial 3",            phone: "+971 4 555 0184",  manager: "Yousef Al-Mansoori", hours: "Sun-Thu · 09-19", lat: 25.146, lng: 55.232 },
+    { id: "miami",      name: "Miami — Wynwood",      region: "International", address: "NW 23rd St, Wynwood",            phone: "+1 305 555 0184",  manager: "Sebastián Reyes",  hours: "Mon-Sat · 09-18", lat: 25.802, lng: -80.198 },
+    { id: "losangeles", name: "Los Angeles — West Hollywood", region: "International", address: "Melrose Avenue",         phone: "+1 310 555 0184",  manager: "Rae Whitford",     hours: "Mon-Sat · 09-18", lat: 34.083, lng: -118.380 },
+  ],
+
+  aftercareSlots: [
+    { date: "Tue 12 May", times: ["09:00", "11:30", "14:00"] },
+    { date: "Wed 13 May", times: ["10:00", "13:30"] },
+    { date: "Thu 14 May", times: ["09:00", "11:00", "15:30"] },
+    { date: "Fri 15 May", times: ["10:30", "14:00"] },
+    { date: "Mon 18 May", times: ["09:00", "11:30", "14:00", "16:00"] },
+  ],
+
+  notifications: [
+    { id: 1, when: "12 minutes ago", type: "live", title: "New update from Marco — STO", body: "Front bumper film alignment video. 0:38.", car: "huracan", unread: true },
+    { id: 2, when: "2 hours ago", type: "warranty", title: "Annual inspection due", body: "Your Ferrari SF90's complimentary annual inspection is due. Battersea has openings.", car: "sf90", unread: true },
+    { id: 3, when: "Yesterday", type: "partner", title: "New: Aman Hotels member rate", body: "Garage-included rates now available across 34 properties worldwide.", unread: true },
+    { id: 4, when: "3 days ago", type: "completed", title: "Customise — completed", body: "Your Lamborghini Revuelto has left the studio. Documents are in your file.", car: "revuelto", unread: false },
+    { id: 5, when: "1 week ago", type: "partner", title: "Goodwood members track day", body: "Topaz Partners receive priority access. 4 dates remaining for 2026.", unread: false },
+    { id: 6, when: "2 weeks ago", type: "warranty", title: "Warranty registered", body: "TopazSkin PPF, ceramic coating and interior protection registered against your Revuelto.", car: "revuelto", unread: false },
+  ],
+};
+
+window.TOPAZ_DATA = TOPAZ_DATA;
+
+
+/* ═══ icons.jsx ═══ */
+
+// Icon set — minimal, Lucide-inspired single-stroke icons
+// Stroke 1.5-1.75px, rounded caps. Sized 20px default.
+
+const Icon = ({ name, size = 20, color = "currentColor", strokeWidth = 1.6, ...rest }) => {
+  const s = size;
+  const common = {
+    width: s,
+    height: s,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: color,
+    strokeWidth,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    ...rest,
+  };
+  switch (name) {
+    case "garage":
+      return <svg {...common}><path d="M3 21V8.5L12 3l9 5.5V21" /><path d="M3 21h18" /><path d="M7 21v-5h10v5" /><path d="M7 12h10" /></svg>;
+    case "shield":
+      return <svg {...common}><path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-4Z" /></svg>;
+    case "shield-check":
+      return <svg {...common}><path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-4Z" /><path d="m9 12 2 2 4-4" /></svg>;
+    case "users":
+      return <svg {...common}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>;
+    case "user":
+      return <svg {...common}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>;
+    case "bell":
+      return <svg {...common}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10 21a2 2 0 0 0 4 0" /></svg>;
+    case "chevron-right":
+      return <svg {...common}><path d="m9 6 6 6-6 6" /></svg>;
+    case "chevron-left":
+      return <svg {...common}><path d="m15 6-6 6 6 6" /></svg>;
+    case "chevron-down":
+      return <svg {...common}><path d="m6 9 6 6 6-6" /></svg>;
+    case "x":
+      return <svg {...common}><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>;
+    case "plus":
+      return <svg {...common}><path d="M12 5v14" /><path d="M5 12h14" /></svg>;
+    case "calendar":
+      return <svg {...common}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>;
+    case "wallet":
+      return <svg {...common}><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" /><path d="M3 5v14a2 2 0 0 0 2 2h16v-5" /><path d="M18 12a2 2 0 0 0 0 4h4v-4Z" /></svg>;
+    case "warehouse":
+      return <svg {...common}><path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35a2 2 0 0 1 1.26-1.86l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z" /><path d="M6 18h12" /><path d="M6 14h12" /><path d="M6 10h12" /></svg>;
+    case "flag":
+      return <svg {...common}><path d="M4 22V4" /><path d="M4 4h13l-2 4 2 4H4" /></svg>;
+    case "truck":
+      return <svg {...common}><path d="M14 18V6h4l4 4v8h-3" /><path d="M14 18H2V6h12" /><circle cx="6" cy="18" r="2" /><circle cx="18" cy="18" r="2" /></svg>;
+    case "diamond":
+      return <svg {...common}><path d="M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41L13.7 2.71a2.41 2.41 0 0 0-3.41 0Z" /></svg>;
+    case "circle":
+      return <svg {...common}><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="3" /></svg>;
+    case "check":
+      return <svg {...common}><path d="M20 6 9 17l-5-5" /></svg>;
+    case "check-circle":
+      return <svg {...common}><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg>;
+    case "clock":
+      return <svg {...common}><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>;
+    case "sparkle":
+      return <svg {...common}><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" /></svg>;
+    case "search":
+      return <svg {...common}><circle cx="11" cy="11" r="7" /><path d="m20 20-3-3" /></svg>;
+    case "share":
+      return <svg {...common}><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /><path d="m16 6-4-4-4 4" /><path d="M12 2v13" /></svg>;
+    case "send":
+      return <svg {...common}><path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" /></svg>;
+    case "settings":
+      return <svg {...common}><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" /></svg>;
+    case "logout":
+      return <svg {...common}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></svg>;
+    case "chat":
+      return <svg {...common}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" /></svg>;
+    case "phone":
+      return <svg {...common}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z" /></svg>;
+    case "doc":
+      return <svg {...common}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6" /><path d="M9 13h6M9 17h4" /></svg>;
+    case "download":
+      return <svg {...common}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /><path d="M12 15V3" /></svg>;
+    case "tag":
+      return <svg {...common}><path d="M20.59 13.41 13 21a2 2 0 0 1-2.83 0L2 12.83V2h10.83l8.59 8.59a2 2 0 0 1 0 2.82Z" /><path d="M7 7h.01" /></svg>;
+    case "info":
+      return <svg {...common}><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg>;
+    case "alert":
+      return <svg {...common}><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>;
+    case "transfer":
+      return <svg {...common}><path d="m17 1 4 4-4 4" /><path d="M3 11V9a4 4 0 0 1 4-4h14" /><path d="m7 23-4-4 4-4" /><path d="M21 13v2a4 4 0 0 1-4 4H3" /></svg>;
+    case "compass":
+      return <svg {...common}><circle cx="12" cy="12" r="10" /><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" /></svg>;
+    case "key":
+      return <svg {...common}><path d="m21 2-9.6 9.6" /><circle cx="7.5" cy="15.5" r="5.5" /><path d="m15.5 7.5 3 3L22 7l-3-3" /></svg>;
+    case "menu":
+      return <svg {...common}><path d="M3 6h18M3 12h18M3 18h18" /></svg>;
+    case "more":
+      return <svg {...common}><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /></svg>;
+    case "external":
+      return <svg {...common}><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><path d="M15 3h6v6" /><path d="M10 14 21 3" /></svg>;
+    case "heart":
+      return <svg {...common}><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 1 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z" /></svg>;
+    case "heart-filled":
+      return <svg width={size} height={size} viewBox="0 0 24 24" fill={color}><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 1 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z" /></svg>;
+    case "message-circle":
+      return <svg {...common}><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" /></svg>;
+    case "map-pin":
+      return <svg {...common}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z" /><circle cx="12" cy="10" r="3" /></svg>;
+    case "navigation":
+      return <svg {...common}><polygon points="3 11 22 2 13 21 11 13 3 11" /></svg>;
+    case "play":
+      return <svg width={size} height={size} viewBox="0 0 24 24" fill={color}><path d="M6 4l16 8-16 8z" /></svg>;
+    case "image":
+      return <svg {...common}><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-5-5L5 21" /></svg>;
+    case "qr":
+      return <svg {...common}><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><path d="M14 14h3v3h-3zM18 18h3M14 21h3M21 14v3M14 18v3" /></svg>;
+    case "wallet-pass":
+      return <svg {...common}><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M4 9h16M9 14h6M9 17h4" /></svg>;
+    case "couch":
+      return <svg {...common}><path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3" /><path d="M2 11a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5H2Z" /><path d="M4 18v2M20 18v2" /></svg>;
+    case "droplet":
+      return <svg {...common}><path d="M12 2.69 6.34 8.34a8 8 0 1 0 11.32 0Z" /></svg>;
+    case "spray":
+      return <svg {...common}><path d="M9 3h6M12 3v4M9 7h6l-1 4H10Z" /><rect x="9" y="11" width="6" height="10" rx="1" /><circle cx="19" cy="5" r="0.5" /><circle cx="20" cy="9" r="0.5" /><circle cx="17" cy="7" r="0.5" /></svg>;
+    case "film":
+      return <svg {...common}><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 8h4M3 12h4M3 16h4M17 8h4M17 12h4M17 16h4M8 3v18M16 3v18" /></svg>;
+    case "camera":
+      return <svg {...common}><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3Z" /><circle cx="12" cy="13" r="4" /></svg>;
+    case "thumbs-up":
+      return <svg {...common}><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3ZM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3" /></svg>;
+    case "globe":
+      return <svg {...common}><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10Z" /></svg>;
+    case "award":
+      return <svg {...common}><circle cx="12" cy="8" r="6" /><path d="m8.21 13.89-1.21 7.11 5-3 5 3-1.21-7.13" /></svg>;
+    case "sun":
+      return <svg {...common}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>;
+    case "video":
+      return <svg {...common}><polygon points="23 7 16 12 23 17 23 7" /><rect x="1" y="5" width="15" height="14" rx="2" /></svg>;
+    case "topaz-mark":
+      // Topaz car silhouette stylised — used as brand mark in UI
+      return <svg width={size} height={size * 0.4} viewBox="0 0 100 40" fill={color}><path d="M8 24c0-2 2-6 8-8 4-2 10-3 18-3h12c8 0 14 1 18 3 6 2 8 6 8 8 0 2-2 4-4 4H12c-2 0-4-2-4-4Zm14-2h56c-1-2-3-3-7-4-4-2-9-2-15-2H38c-6 0-11 0-15 2-4 1-6 2-7 4Z"/></svg>;
+    default:
+      return <svg {...common}><circle cx="12" cy="12" r="10" /></svg>;
+  }
+};
+
+window.Icon = Icon;
+
+
+/* ═══ screens/Login.jsx ═══ */
+
+// Login + onboarding screen — opening moment of the app
+
+const LoginScreen = ({ onSignIn }) => {
+  const [email, setEmail] = React.useState("j.whitmore@privatemail.co.uk");
+  const [password, setPassword] = React.useState("••••••••••");
+
+  return (
+    <div className="page entering" style={{ background: "#06060a" }}>
+      <div className="login-bg" />
+      <div className="scroll" style={{ position: "relative", padding: "20px 24px 24px", display: "flex", flexDirection: "column" }}>
+        {/* Brand mark */}
+        <div style={{ marginTop: 24, display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
+          <Icon name="topaz-mark" size={56} color="var(--ink)" />
+          <div style={{
+            fontFamily: "'Abel', sans-serif",
+            textTransform: "uppercase",
+            letterSpacing: "0.32em",
+            fontSize: 14,
+            color: "var(--ink)",
+          }}>TOPAZ</div>
+        </div>
+
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", padding: "60px 0 40px" }}>
+          <div className="eyebrow" style={{ textAlign: "center", marginBottom: 14 }}>The Topaz Standard</div>
+          <h1 className="display" style={{
+            fontSize: 30,
+            textAlign: "center",
+            margin: 0,
+            lineHeight: 1.05,
+            color: "var(--ink)",
+          }}>YOUR DIGITAL<br/>GARAGE</h1>
+          <p style={{
+            textAlign: "center",
+            color: "var(--ink-55)",
+            fontSize: 13.5,
+            lineHeight: 1.55,
+            margin: "16px 30px 0",
+            textWrap: "pretty",
+          }}>Every car. Every treatment. Every warranty. Cared for by Topaz, in your pocket.</p>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          <div>
+            <label className="input-label">Email</label>
+            <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@email.com" />
+          </div>
+          <div>
+            <label className="input-label">Password</label>
+            <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
+          </div>
+          <button className="btn btn-primary" onClick={onSignIn} style={{ marginTop: 8 }}>
+            Sign in <Icon name="chevron-right" size={14} />
+          </button>
+          <button className="btn btn-ghost" style={{ borderStyle: "dashed" }} onClick={onSignIn}>
+            <Icon name="key" size={14} /> Sign in with Face ID
+          </button>
+          <div style={{ textAlign: "center", marginTop: 8 }}>
+            <span className="eyebrow-muted">Not yet a client? </span>
+            <span style={{
+              fontFamily: "'Abel', sans-serif",
+              textTransform: "uppercase",
+              letterSpacing: "0.18em",
+              fontSize: 10,
+              color: "var(--topaz-red)",
+              cursor: "pointer",
+            }}>Request introduction</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+window.LoginScreen = LoginScreen;
+
+
+/* ═══ screens/Garage.jsx ═══ */
+
+// Garage home screen — list of customer's vehicles + active job surfacing
+
+const Greeting = () => {
+  const hour = new Date().getHours();
+  const word = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  return word;
+};
+
+const GarageScreen = ({ onOpenVehicle, onOpenLiveJob, onOpenNotifications, onOpenProfile, hasUnreadNotif }) => {
+  const data = window.TOPAZ_DATA;
+  const totalTreatments = data.vehicles.reduce((acc, v) => acc + v.treatments.length, 0);
+  const activeWarranties = data.vehicles.reduce((acc, v) => acc + v.treatments.filter(t => t.status === "active").length, 0);
+  const activeJobVehicle = data.vehicles.find(v => v.location === "in-studio" && v.activeJobId);
+  const activeJob = activeJobVehicle ? data.liveJobs[activeJobVehicle.activeJobId] : null;
+
+  return (
+    <div className="scroll" style={{ paddingBottom: 30 }}>
+      {/* Top bar */}
+      <div className="topbar">
+        <div className="topbar-action" onClick={onOpenProfile} style={{
+          width: 36, height: 36, borderRadius: 999,
+          background: "linear-gradient(135deg, #2a2a36, #14141a)",
+          border: "1px solid rgba(255,255,255,0.10)",
+          fontFamily: "'Abel', sans-serif",
+          fontSize: 12,
+          letterSpacing: "0.08em",
+          color: "var(--ink)",
+        }}>{data.user.initials}</div>
+        <Icon name="topaz-mark" size={28} color="var(--ink)" />
+        <div className="topbar-action" onClick={onOpenNotifications}>
+          <Icon name="bell" size={20} />
+          {hasUnreadNotif && <div className="notif-dot" />}
+        </div>
+      </div>
+
+      {/* Greeting */}
+      <div className="garage-hero">
+        <div className="eyebrow" style={{ marginBottom: 10 }}><Greeting />, {data.user.firstName}</div>
+        <h1 className="garage-greeting">YOUR <span className="accent">GARAGE</span></h1>
+        <p className="garage-sub">{data.vehicles.length} vehicles in care · {data.user.tier} member since {data.user.memberSince}</p>
+      </div>
+
+      {/* Active job — only shows if a car is in studio */}
+      {activeJob && activeJobVehicle && (
+        <div onClick={() => onOpenLiveJob(activeJobVehicle.activeJobId)} style={{
+          margin: "0 20px 16px",
+          borderRadius: 16,
+          overflow: "hidden",
+          position: "relative",
+          cursor: "pointer",
+          background: activeJobVehicle.hero,
+          border: "1px solid rgba(236,29,36,0.30)",
+        }}>
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(0,0,0,0.20) 0%, rgba(0,0,0,0.75) 100%)" }} />
+          {/* Live pulse */}
+          <div style={{ position: "absolute", top: 14, left: 14, display: "flex", alignItems: "center", gap: 6, padding: "5px 10px", borderRadius: 999, background: "rgba(236,29,36,0.92)", zIndex: 2 }}>
+            <span style={{ width: 6, height: 6, borderRadius: 999, background: "#fff", boxShadow: "0 0 0 0 rgba(255,255,255,0.8)", animation: "topaz-pulse 1.4s ease-out infinite" }} />
+            <span style={{ fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.18em", fontSize: 9, color: "#fff", fontWeight: 600 }}>Live · in studio</span>
+          </div>
+          <div style={{ position: "relative", padding: "44px 16px 16px", zIndex: 1 }}>
+            <div style={{ fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.04em", fontSize: 22, color: "#fff", lineHeight: 1.05 }}>
+              {activeJobVehicle.make.toUpperCase()} {activeJobVehicle.model.toUpperCase()}
+            </div>
+            <div style={{ fontSize: 12.5, color: "rgba(255,255,255,0.85)", marginTop: 6, lineHeight: 1.45 }}>
+              {activeJob.title}
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 14, gap: 10 }}>
+              <div>
+                <div style={{ fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.16em", fontSize: 9, color: "rgba(255,255,255,0.55)" }}>Ready by</div>
+                <div style={{ fontFamily: "'Abel', sans-serif", fontSize: 14, color: "#fff", letterSpacing: "0.04em", textTransform: "uppercase" }}>{activeJob.estimatedReady}</div>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.18em", fontSize: 10, color: "#fff" }}>
+                {activeJob.updates.length} updates <Icon name="chevron-right" size={14} color="#fff" />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Stats */}
+      <div className="garage-stats">
+        <div className="stat">
+          <div className="stat-value">{data.vehicles.length}</div>
+          <div className="stat-label">Vehicles</div>
+        </div>
+        <div className="stat">
+          <div className="stat-value">{activeWarranties}</div>
+          <div className="stat-label">Warranties</div>
+        </div>
+        <div className="stat">
+          <div className="stat-value">{totalTreatments}</div>
+          <div className="stat-label">Treatments</div>
+        </div>
+      </div>
+
+      {/* Vehicles list */}
+      <div className="section-head">
+        <div className="section-title">The Collection</div>
+        <button className="section-link">Add vehicle</button>
+      </div>
+
+      {data.vehicles.filter(v => v.location !== "in-studio").map(v => (
+        <div key={v.id} className="car-card" onClick={() => onOpenVehicle(v.id)}>
+          <div className="car-card-bg" style={{ background: v.hero }} />
+          <div className="car-card-content">
+            <div className="car-card-top">
+              <div className="car-card-meta">
+                {v.newDelivery && <span className="car-badge brand-red">Just collected</span>}
+                <span className="car-badge">{v.year}</span>
+              </div>
+              <Icon name="chevron-right" size={18} color="rgba(255,255,255,0.7)" />
+            </div>
+            <div className="car-card-bottom">
+              <div className="make">{v.make}</div>
+              <div className="model">{v.model}</div>
+              <div className="reg">{v.reg}</div>
+            </div>
+          </div>
+          <div className="car-card-strip" style={{ width: "65%", background: v.accent }} />
+        </div>
+      ))}
+    </div>
+  );
+};
+
+window.GarageScreen = GarageScreen;
+
+
+/* ═══ screens/Vehicle.jsx ═══ */
+
+// Vehicle detail — tabbed: Treatments, Warranty, Aftercare, Documents
+
+const VehicleScreen = ({ vehicleId, onBack, onOpenAftercare, onOpenTransfer, initialTab }) => {
+  const data = window.TOPAZ_DATA;
+  const v = data.vehicles.find(x => x.id === vehicleId);
+  const [tab, setTab] = React.useState(initialTab || "treatments");
+
+  if (!v) return null;
+
+  const ppfTreatment = v.treatments.find(t => t.id === "ppf");
+  const yearsRemaining = ppfTreatment ? ppfTreatment.warrantyYears - (new Date().getFullYear() - parseInt(ppfTreatment.date.slice(-4))) : 0;
+  const yearsTotal = ppfTreatment ? ppfTreatment.warrantyYears : 10;
+  const pct = Math.max(0, Math.min(100, (yearsRemaining / yearsTotal) * 100));
+
+  return (
+    <div className="scroll" style={{ paddingBottom: 30 }}>
+      {/* Hero */}
+      <div className="veh-hero">
+        <div className="veh-hero-bg" style={{ background: v.hero }} />
+        <div className="topbar" style={{ position: "absolute", left: 0, right: 0, top: 0, zIndex: 3 }}>
+          <div className="topbar-back" onClick={onBack}>
+            <Icon name="chevron-left" size={18} />
+          </div>
+          <div className="topbar-title">{v.reg}</div>
+          <div className="topbar-action"><Icon name="more" size={20} /></div>
+        </div>
+        <div className="veh-hero-content">
+          <div className="veh-hero-meta">
+            <div className="veh-hero-make">{v.make} · {v.year}</div>
+            {v.newDelivery && <span className="car-badge brand-red">Just collected</span>}
+          </div>
+          <div className="veh-hero-model">{v.model.toUpperCase()}</div>
+          <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
+            <span className="chip">{v.colour}</span>
+            <span className="chip">{v.mileage} mi</span>
+            <span className="chip brand">PPF protected</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="tabs">
+        {[
+          { id: "treatments", label: "Treatments" },
+          { id: "warranty", label: "Warranty" },
+          { id: "aftercare", label: "Aftercare" },
+          { id: "documents", label: "Documents" },
+        ].map(t => (
+          <button key={t.id} className={`tab-btn ${tab === t.id ? "active" : ""}`} onClick={() => setTab(t.id)}>{t.label}</button>
+        ))}
+      </div>
+
+      {tab === "treatments" && (
+        <div style={{ padding: "16px 0" }}>
+          <div className="card-title" style={{ padding: "0 20px 4px" }}>The Topaz Standard</div>
+          <p style={{ padding: "0 20px 14px", color: "var(--ink-55)", fontSize: 13, lineHeight: 1.55 }}>
+            Every layer applied to your {v.model} — by the studio team, on record, on warranty.
+          </p>
+          <div className="timeline">
+            {v.treatments.map(t => (
+              <div key={t.id + t.date} className={`timeline-item ${t.status === "completed" ? "done" : ""}`}>
+                <div className="timeline-date">{t.date.toUpperCase()} · {t.studio}</div>
+                <div className="timeline-title">{t.name}</div>
+                <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
+                  {t.status === "active" && <span className="pill active"><span className="pill-dot" /> Active</span>}
+                  {t.status === "completed" && <span className="pill" style={{ background: "rgba(255,255,255,0.06)", color: "var(--ink-65)", border: "1px solid rgba(255,255,255,0.10)" }}>Completed</span>}
+                  {t.warrantyYears > 0 && <span className="chip">{t.warrantyYears}-year warranty</span>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === "warranty" && (
+        <div style={{ padding: "16px 0" }}>
+          <div className="card">
+            <div className="card-title">TopazSkin PPF — Lead warranty</div>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+              <div style={{ fontFamily: "'Abel', sans-serif", fontSize: 36, color: "var(--ink)", lineHeight: 1 }}>{Math.max(yearsRemaining, 0)}</div>
+              <div style={{ fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.18em", fontSize: 11, color: "var(--ink-55)" }}>years remaining</div>
+            </div>
+            <div className="warranty-bar"><div className="warranty-fill" style={{ width: pct + "%" }} /></div>
+            <div className="warranty-meta">
+              <span>Registered {ppfTreatment?.date}</span>
+              <span>Expires {v.warrantyExpires}</span>
+            </div>
+          </div>
+
+          <div className="card">
+            <div className="card-title">Coverage</div>
+            <div className="card-row"><span className="label">PPF Film</span><span className="value">Lifetime film integrity</span></div>
+            <div className="card-row"><span className="label">Yellowing & Stain</span><span className="value">10 years</span></div>
+            <div className="card-row"><span className="label">Self-healing</span><span className="value">Active</span></div>
+            <div className="card-row"><span className="label">Ceramic 9H</span><span className="value">5 years</span></div>
+            <div className="card-row"><span className="label">Wheel Coating</span><span className="value">2 years</span></div>
+          </div>
+
+          <div className="card">
+            <div className="card-title">Vehicle on record</div>
+            <div className="card-row"><span className="label">VIN</span><span className="value mono">{v.vin}</span></div>
+            <div className="card-row"><span className="label">Registration</span><span className="value mono">{v.reg}</span></div>
+            <div className="card-row"><span className="label">Studio of origin</span><span className="value">{v.treatments[0]?.studio}</span></div>
+            <div className="card-row"><span className="label">Transferable</span><span className="value">{v.transferable ? "Yes — once" : "Not yet eligible"}</span></div>
+          </div>
+
+          <div style={{ padding: "8px 20px 0", display: "flex", flexDirection: "column", gap: 10 }}>
+            <button className="btn btn-primary" onClick={onOpenTransfer} disabled={!v.transferable}>
+              <Icon name="transfer" size={14} /> Transfer ownership
+            </button>
+            <button className="btn btn-ghost"><Icon name="download" size={14} /> Download certificate</button>
+          </div>
+        </div>
+      )}
+
+      {tab === "aftercare" && (
+        <div style={{ padding: "16px 0" }}>
+          <div className="card">
+            <div className="card-title">Next service</div>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <div>
+                <div style={{ fontFamily: "'Abel', sans-serif", fontSize: 20, color: "var(--ink)", letterSpacing: "0.04em" }}>
+                  {v.nextService.toUpperCase()}
+                </div>
+                <div style={{ fontSize: 12, color: "var(--ink-55)", marginTop: 4 }}>
+                  Annual inspection · complimentary
+                </div>
+              </div>
+              <span className="pill due"><span className="pill-dot" /> Due soon</span>
+            </div>
+          </div>
+
+          <div className="card">
+            <div className="card-title">Maintenance regimen</div>
+            <div className="card-row"><span className="label">Hand wash</span><span className="value">Every 2 weeks</span></div>
+            <div className="card-row"><span className="label">Decontamination</span><span className="value">Every 6 months</span></div>
+            <div className="card-row"><span className="label">PPF inspection</span><span className="value">Annually</span></div>
+            <div className="card-row"><span className="label">Recommended studio</span><span className="value">Battersea</span></div>
+          </div>
+
+          <div style={{ padding: "8px 20px 0", display: "flex", flexDirection: "column", gap: 10 }}>
+            <button className="btn btn-primary" onClick={() => onOpenAftercare(v.id)}>
+              <Icon name="calendar" size={14} /> Book aftercare
+            </button>
+            <button className="btn btn-ghost"><Icon name="chat" size={14} /> Ask the studio</button>
+          </div>
+        </div>
+      )}
+
+      {tab === "documents" && (
+        <div style={{ padding: "16px 0" }}>
+          {[
+            { name: "Warranty certificate", sub: `Issued ${v.treatments[0]?.date} · PDF · 1.2 MB`, icon: "shield-check" },
+            { name: "Treatment record", sub: "Full history · PDF · 2.4 MB", icon: "doc" },
+            { name: "Pre-treatment inspection", sub: "Photo report · 24 images", icon: "doc" },
+            { name: "Invoice — original treatment", sub: `${v.treatments[0]?.date} · PDF · 0.4 MB`, icon: "doc" },
+            { name: "Care guide", sub: "PDF · 0.8 MB", icon: "doc" },
+          ].map(d => (
+            <div key={d.name} className="row">
+              <div className="row-icon brand"><Icon name={d.icon} size={16} /></div>
+              <div className="row-main">
+                <div className="row-title">{d.name}</div>
+                <div className="row-sub">{d.sub}</div>
+              </div>
+              <Icon name="download" size={16} color="rgba(255,255,255,0.50)" />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+window.VehicleScreen = VehicleScreen;
+
+
+/* ═══ screens/LiveJob.jsx ═══ */
+
+// Live Job Feed — the killer feature
+// Status timeline + staff-pushed photos/videos/notes + customer reactions
+
+const StatusPill = ({ status }) => {
+  const map = {
+    "booked":    { label: "Booked",      tone: "rgba(255,255,255,0.10)" },
+    "collection":{ label: "Collection",  tone: "rgba(255,255,255,0.10)" },
+    "arrived":   { label: "Arrived",     tone: "rgba(58,111,168,0.20)" },
+    "in-bay":    { label: "In bay",      tone: "rgba(245,196,0,0.16)" },
+    "in-booth":  { label: "In booth",    tone: "rgba(245,196,0,0.16)" },
+    "qc":        { label: "Quality check", tone: "rgba(74,222,128,0.16)" },
+    "ready":     { label: "Ready",       tone: "rgba(74,222,128,0.20)" },
+  };
+  const m = map[status] || map["in-bay"];
+  return (
+    <span className="pill active" style={{ background: m.tone, borderColor: "transparent" }}>
+      <span className="pill-dot" style={{ background: status === "ready" ? "#4ade80" : "var(--topaz-red)" }} />
+      {m.label.toUpperCase()}
+    </span>
+  );
+};
+
+const Reactions = ({ counts, onReact }) => {
+  const [r, setR] = React.useState(null);
+  return (
+    <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+      <button onClick={() => { setR(r === "love" ? null : "love"); onReact?.("love"); }}
+        style={{
+          display: "flex", alignItems: "center", gap: 6,
+          padding: "6px 10px", borderRadius: 999,
+          background: r === "love" ? "rgba(236,29,36,0.16)" : "rgba(255,255,255,0.05)",
+          border: "1px solid " + (r === "love" ? "var(--topaz-red)" : "rgba(255,255,255,0.10)"),
+          color: r === "love" ? "var(--topaz-red)" : "var(--ink-65)",
+          fontSize: 11, fontFamily: "'Abel', sans-serif", letterSpacing: "0.10em", textTransform: "uppercase",
+          cursor: "pointer",
+        }}>
+        <Icon name={r === "love" ? "heart-filled" : "heart"} size={12} /> {counts.love + (r === "love" ? 1 : 0)}
+      </button>
+      <button onClick={() => { setR(r === "q" ? null : "q"); onReact?.("question"); }}
+        style={{
+          display: "flex", alignItems: "center", gap: 6,
+          padding: "6px 10px", borderRadius: 999,
+          background: r === "q" ? "rgba(255,255,255,0.10)" : "rgba(255,255,255,0.05)",
+          border: "1px solid rgba(255,255,255,0.10)",
+          color: "var(--ink-65)",
+          fontSize: 11, fontFamily: "'Abel', sans-serif", letterSpacing: "0.10em", textTransform: "uppercase",
+          cursor: "pointer",
+        }}>
+        <Icon name="message-circle" size={12} /> Reply
+      </button>
+    </div>
+  );
+};
+
+const UpdateCard = ({ u }) => {
+  return (
+    <div className="card" style={{ padding: 0, overflow: "hidden" }}>
+      {/* Author row */}
+      <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "14px 16px 10px" }}>
+        <div style={{
+          width: 32, height: 32, borderRadius: 999, background: u.authorTone,
+          display: "grid", placeItems: "center",
+          fontFamily: "'Abel', sans-serif", textTransform: "uppercase",
+          letterSpacing: "0.08em", fontSize: 11, color: "#FFFFFF",
+        }}>{u.authorInitials}</div>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 13, color: "var(--ink)", fontWeight: 500 }}>{u.author}</div>
+          <div style={{ fontSize: 10.5, color: "var(--ink-55)", fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.14em" }}>{u.authorRole} · {u.at}</div>
+        </div>
+        <Icon name="topaz-mark" size={20} color="var(--ink-30)" />
+      </div>
+
+      {/* Media */}
+      {u.kind !== "note" && (
+        <div style={{ position: "relative", aspectRatio: "4 / 3", background: u.mediaTone || "linear-gradient(135deg,#101820,#2a2a36)", overflow: "hidden" }}>
+          {/* Topaz watermark — subtle, every shareable shot */}
+          <div style={{
+            position: "absolute", right: 16, bottom: 16,
+            fontFamily: "'Abel', sans-serif", textTransform: "uppercase",
+            letterSpacing: "0.32em", fontSize: 9, color: "rgba(255,255,255,0.55)",
+          }}>TOPAZ</div>
+          {u.kind === "video" && (
+            <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>
+              <div style={{
+                width: 56, height: 56, borderRadius: 999,
+                background: "rgba(0,0,0,0.45)", border: "1px solid rgba(255,255,255,0.40)",
+                backdropFilter: "blur(10px)",
+                display: "grid", placeItems: "center",
+              }}>
+                <Icon name="play" size={20} color="#FFFFFF" />
+              </div>
+              {u.mediaDuration && (
+                <div style={{ position: "absolute", left: 16, bottom: 16, padding: "4px 8px", borderRadius: 4, background: "rgba(0,0,0,0.55)", fontFamily: "'Geist Mono', monospace", fontSize: 10, color: "#FFFFFF" }}>{u.mediaDuration}</div>
+              )}
+            </div>
+          )}
+          {u.kind === "photo" && u.mediaCount > 1 && (
+            <div style={{ position: "absolute", left: 16, bottom: 16, padding: "4px 8px", borderRadius: 4, background: "rgba(0,0,0,0.55)", fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.12em", fontSize: 9, color: "#FFFFFF" }}>
+              <Icon name="image" size={10} color="#FFFFFF" /> {u.mediaCount} photos
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Body + reactions */}
+      <div style={{ padding: "14px 16px 16px" }}>
+        <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: "var(--ink-80)" }}>{u.body}</p>
+        <Reactions counts={u.reactions} />
+
+        {u.customerReply && (
+          <div style={{ marginTop: 12, padding: "10px 12px", borderLeft: "2px solid var(--topaz-red)", background: "rgba(236,29,36,0.04)" }}>
+            <div style={{ fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.14em", fontSize: 9, color: "var(--ink-55)" }}>You · {u.customerReply.at}</div>
+            <div style={{ fontSize: 12.5, color: "var(--ink-80)", marginTop: 4, lineHeight: 1.5 }}>{u.customerReply.body}</div>
+          </div>
+        )}
+        {u.staffReply && (
+          <div style={{ marginTop: 8, padding: "10px 12px", borderLeft: "2px solid rgba(255,255,255,0.20)", background: "rgba(255,255,255,0.03)" }}>
+            <div style={{ fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.14em", fontSize: 9, color: "var(--ink-55)" }}>{u.staffReply.author} · {u.staffReply.at}</div>
+            <div style={{ fontSize: 12.5, color: "var(--ink-80)", marginTop: 4, lineHeight: 1.5 }}>{u.staffReply.body}</div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const LiveJobFeedScreen = ({ jobId, onBack, onShowToast }) => {
+  const data = window.TOPAZ_DATA;
+  const job = data.liveJobs[jobId];
+  if (!job) return null;
+  const v = data.vehicles.find(x => x.id === job.vehicleId);
+  const [reply, setReply] = React.useState("");
+
+  return (
+    <div className="page-content">
+      {/* Top bar — back + share */}
+      <div className="topbar">
+        <div className="topbar-action" onClick={onBack}><Icon name="chevron-left" size={20} /></div>
+        <div style={{ flex: 1, textAlign: "center", fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.20em", fontSize: 11, color: "var(--ink-65)" }}>Live Job</div>
+        <div className="topbar-action" onClick={() => onShowToast?.("Shared with your account manager")}><Icon name="share" size={18} /></div>
+      </div>
+
+      <div className="scroll">
+        {/* Hero — car + status */}
+        <div style={{ position: "relative", margin: "0 20px 16px", borderRadius: 18, overflow: "hidden", height: 180, background: v.hero }}>
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(0,0,0,0.10) 0%, rgba(0,0,0,0.65) 100%)" }} />
+          <div style={{ position: "absolute", inset: 0, padding: 18, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+              <div>
+                <div style={{ fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.20em", fontSize: 10, color: "rgba(255,255,255,0.65)" }}>{v.year} · {v.studio || job.studio}</div>
+                <div style={{ fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.04em", fontSize: 22, color: "#FFFFFF", marginTop: 4, lineHeight: 1.05 }}>
+                  {v.make.toUpperCase()}<br/>{v.model.toUpperCase()}
+                </div>
+              </div>
+              <StatusPill status={job.status} />
+            </div>
+            <div>
+              <div style={{ fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.18em", fontSize: 9, color: "rgba(255,255,255,0.65)" }}>Estimated ready</div>
+              <div style={{ fontFamily: "'Abel', sans-serif", fontSize: 16, color: "#FFFFFF", letterSpacing: "0.04em", textTransform: "uppercase" }}>{job.estimatedReady}</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Service strapline */}
+        <div style={{ padding: "0 20px 14px" }}>
+          <div className="eyebrow">{job.title}</div>
+        </div>
+
+        {/* Status timeline */}
+        <div className="card" style={{ marginBottom: 16 }}>
+          <div className="card-title">Progress</div>
+          <div style={{ position: "relative", paddingLeft: 18, marginTop: 8 }}>
+            <div style={{ position: "absolute", left: 4, top: 6, bottom: 6, width: 1, background: "rgba(255,255,255,0.10)" }} />
+            {job.stages.map((s, i) => (
+              <div key={s.id} style={{ position: "relative", paddingBottom: i === job.stages.length - 1 ? 0 : 14 }}>
+                <div style={{
+                  position: "absolute", left: -18, top: 4,
+                  width: 9, height: 9, borderRadius: 999,
+                  background: s.done ? (s.current ? "var(--topaz-red)" : "rgba(255,255,255,0.40)") : "rgba(255,255,255,0.10)",
+                  border: s.current ? "2px solid var(--topaz-red)" : "none",
+                  boxShadow: s.current ? "0 0 0 4px rgba(236,29,36,0.20)" : "none",
+                }} />
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
+                  <div style={{ fontSize: 13, color: s.done ? "var(--ink)" : "var(--ink-40)", fontWeight: s.current ? 600 : 400 }}>{s.label}</div>
+                  {s.at && <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: "var(--ink-55)" }}>{s.at}</div>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Updates feed */}
+        <div className="eyebrow" style={{ padding: "0 20px 12px" }}>Updates from the team</div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 14, padding: "0 20px 24px" }}>
+          {job.updates.slice().reverse().map(u => (
+            <UpdateCard key={u.id} u={u} />
+          ))}
+        </div>
+      </div>
+
+      {/* Reply composer */}
+      <div style={{
+        position: "sticky", bottom: 0, padding: "10px 14px 14px",
+        background: "linear-gradient(180deg, transparent, var(--app-surface, #06060a) 30%)",
+        display: "flex", gap: 8,
+      }}>
+        <input
+          value={reply}
+          onChange={e => setReply(e.target.value)}
+          placeholder="Reply to your team…"
+          style={{
+            flex: 1, padding: "12px 14px", borderRadius: 999,
+            background: "rgba(255,255,255,0.05)",
+            border: "1px solid rgba(255,255,255,0.10)",
+            color: "var(--ink)", fontSize: 13,
+            outline: "none",
+          }}
+        />
+        <button
+          disabled={!reply.trim()}
+          onClick={() => { onShowToast?.("Sent to Edward"); setReply(""); }}
+          style={{
+            width: 44, height: 44, borderRadius: 999,
+            background: reply.trim() ? "var(--topaz-red)" : "rgba(255,255,255,0.05)",
+            border: "none", color: "#FFFFFF", cursor: "pointer",
+            display: "grid", placeItems: "center",
+            opacity: reply.trim() ? 1 : 0.5,
+          }}>
+          <Icon name="send" size={18} color="#FFFFFF" />
+        </button>
+      </div>
+    </div>
+  );
+};
+
+window.LiveJobFeedScreen = LiveJobFeedScreen;
+
+
+/* ═══ screens/Hubs.jsx ═══ */
+
+// Hub screens — Aftercare hub, Studio Connect, Membership/Tier, Live Job Live header
+
+// =====================================================================
+// AFTERCARE HUB
+// Care library + reminders + damage report + approved washers
+// =====================================================================
+const AftercareHubScreen = ({ onOpenBooking, onShowToast, onOpenVehicle }) => {
+  const data = window.TOPAZ_DATA;
+  const [tab, setTab] = React.useState("home");
+
+  // Sort reminders by status priority then date
+  const reminders = data.reminders.slice().sort((a, b) => {
+    const order = { "due-soon": 0, scheduled: 1 };
+    return (order[a.status] ?? 9) - (order[b.status] ?? 9);
+  });
+
+  const carLabel = (id) => {
+    const v = data.vehicles.find(x => x.id === id);
+    return v ? `${v.make} ${v.model}` : "";
+  };
+
+  return (
+    <div className="scroll" style={{ paddingBottom: 30 }}>
+      <div className="topbar">
+        <div style={{ width: 36 }} />
+        <div className="topbar-title">Aftercare</div>
+        <div className="topbar-action" onClick={() => onShowToast("Opening damage report")}><Icon name="alert" size={20} /></div>
+      </div>
+
+      <div style={{ padding: "8px 20px 14px" }}>
+        <div className="eyebrow">Looking after the work</div>
+        <h1 className="garage-greeting" style={{ fontSize: 30, marginTop: 8 }}>YOUR <span className="accent">AFTERCARE</span></h1>
+        <p style={{ color: "var(--ink-55)", fontSize: 13, lineHeight: 1.55, marginTop: 10 }}>
+          Reminders, care guides, approved washers, and a direct line to your studio.
+        </p>
+      </div>
+
+      {/* Tabs */}
+      <div className="tabs">
+        {[
+          { id: "home", label: "Overview" },
+          { id: "library", label: "Care library" },
+          { id: "washers", label: "Approved washers" },
+        ].map(t => (
+          <button key={t.id} className={`tab-btn ${tab === t.id ? "active" : ""}`} onClick={() => setTab(t.id)}>{t.label}</button>
+        ))}
+      </div>
+
+      {tab === "home" && (
+        <>
+          {/* Quick actions */}
+          <div style={{ padding: "16px 20px 6px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            <button className="quick-action" onClick={() => onOpenBooking()} style={qaStyle}>
+              <Icon name="calendar" size={18} color="var(--topaz-red)" />
+              <div style={qaLabelStyle}>Book aftercare</div>
+              <div style={qaSubStyle}>Studio appointment</div>
+            </button>
+            <button className="quick-action" onClick={() => onShowToast("Damage report sent to Battersea")} style={qaStyle}>
+              <Icon name="alert" size={18} color="var(--topaz-red)" />
+              <div style={qaLabelStyle}>Damage report</div>
+              <div style={qaSubStyle}>Photos · 24h response</div>
+            </button>
+            <button className="quick-action" onClick={() => onShowToast("Aftercare kit ordered")} style={qaStyle}>
+              <Icon name="spray" size={18} color="var(--topaz-red)" />
+              <div style={qaLabelStyle}>Reorder kit</div>
+              <div style={qaSubStyle}>Topaz aftercare</div>
+            </button>
+            <button className="quick-action" onClick={() => onShowToast("Calling Battersea")} style={qaStyle}>
+              <Icon name="chat" size={18} color="var(--topaz-red)" />
+              <div style={qaLabelStyle}>Ask the studio</div>
+              <div style={qaSubStyle}>WhatsApp · text</div>
+            </button>
+          </div>
+
+          {/* Reminder calendar */}
+          <div className="section-head" style={{ paddingTop: 20 }}>
+            <div className="section-title">Upcoming</div>
+            <div className="eyebrow-muted">{reminders.length} reminders</div>
+          </div>
+          {reminders.map(r => {
+            const d = r.when.split(" ");
+            return (
+              <div key={r.id} className="reminder-row" onClick={() => onOpenVehicle(r.car)} style={{ cursor: "pointer" }}>
+                <div className="reminder-date">
+                  <div className="reminder-date-day">{r.kind}</div>
+                  <div className="reminder-date-num">{d[0]}</div>
+                  <div className="reminder-date-mon">{d[1]} {d[2]}</div>
+                </div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 13.5, color: "var(--ink)", fontWeight: 500 }}>{r.title}</div>
+                  <div style={{ fontSize: 11.5, color: "var(--ink-55)", marginTop: 4 }}>{carLabel(r.car)}</div>
+                  <div style={{ marginTop: 8 }}>
+                    {r.status === "due-soon" && <span className="pill due"><span className="pill-dot" /> Due soon</span>}
+                    {r.status === "scheduled" && <span className="pill" style={{ background: "rgba(255,255,255,0.06)", color: "var(--ink-65)", border: "1px solid rgba(255,255,255,0.10)" }}><span className="pill-dot" style={{ background: "rgba(255,255,255,0.40)" }} /> Scheduled</span>}
+                  </div>
+                </div>
+                <Icon name="chevron-right" size={16} color="rgba(255,255,255,0.40)" />
+              </div>
+            );
+          })}
+        </>
+      )}
+
+      {tab === "library" && (
+        <div style={{ padding: "16px 0 0" }}>
+          <p style={{ padding: "0 20px 14px", color: "var(--ink-55)", fontSize: 13, lineHeight: 1.55 }}>
+            How to look after every layer of the Topaz Standard. Tap any surface to read the regimen.
+          </p>
+          {data.careLibrary.map(c => (
+            <CareEntry key={c.id} entry={c} />
+          ))}
+        </div>
+      )}
+
+      {tab === "washers" && (
+        <div style={{ padding: "16px 0 0" }}>
+          <p style={{ padding: "0 20px 14px", color: "var(--ink-55)", fontSize: 13, lineHeight: 1.55 }}>
+            Vetted hand-washers and detailers we trust between studio visits. None will void your warranty.
+          </p>
+          {data.approvedWashers.map(w => (
+            <div key={w.id} className="row" style={{ alignItems: "flex-start", paddingTop: 14, paddingBottom: 14 }}>
+              <div className="row-icon" style={{ background: w.featured ? "rgba(236,29,36,0.16)" : "rgba(255,255,255,0.06)", color: w.featured ? "var(--topaz-red)" : "var(--ink-65)" }}>
+                <Icon name="droplet" size={16} />
+              </div>
+              <div className="row-main">
+                <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
+                  <div className="row-title">{w.name}</div>
+                  <div style={{ fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.10em", fontSize: 10, color: "var(--ink-65)" }}>{w.distance}</div>
+                </div>
+                <div className="row-sub" style={{ marginTop: 4 }}>{w.city} · {w.hours}</div>
+                <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                  <span className="chip" style={{ fontSize: 9 }}>★ {w.rating.toFixed(1)}</span>
+                  {w.featured && <span className="chip brand" style={{ fontSize: 9 }}>Topaz studio</span>}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const qaStyle = {
+  background: "rgba(255,255,255,0.04)",
+  border: "1px solid rgba(255,255,255,0.08)",
+  borderRadius: 12,
+  padding: "14px 12px",
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "flex-start",
+  gap: 6,
+  cursor: "pointer",
+  textAlign: "left",
+  color: "var(--ink)",
+};
+const qaLabelStyle = {
+  fontFamily: "'Abel', sans-serif",
+  textTransform: "uppercase",
+  letterSpacing: "0.06em",
+  fontSize: 13,
+  color: "var(--ink)",
+  marginTop: 4,
+};
+const qaSubStyle = {
+  fontSize: 10.5,
+  color: "var(--ink-55)",
+  fontFamily: "'Abel', sans-serif",
+  textTransform: "uppercase",
+  letterSpacing: "0.10em",
+};
+
+const CareEntry = ({ entry }) => {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <div style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}>
+      <div onClick={() => setOpen(!open)} style={{ display: "flex", alignItems: "center", gap: 14, padding: "16px 20px", cursor: "pointer" }}>
+        <div className="row-icon brand"><Icon name={entry.icon} size={16} /></div>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.04em", fontSize: 14, color: "var(--ink)" }}>{entry.surface}</div>
+          {entry.windows.length > 0 && (
+            <div className="eyebrow-muted" style={{ marginTop: 4 }}>{entry.windows.length} care window{entry.windows.length > 1 ? "s" : ""}</div>
+          )}
+        </div>
+        <Icon name="chevron-down" size={16} color="rgba(255,255,255,0.40)" style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform 220ms" }} />
+      </div>
+      {open && (
+        <div style={{ padding: "0 20px 18px 64px" }}>
+          <p style={{ margin: 0, fontSize: 12.5, color: "var(--ink-80)", lineHeight: 1.6 }}>{entry.body}</p>
+          {entry.windows.length > 0 && (
+            <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 6 }}>
+              {entry.windows.map((w, i) => (
+                <div key={i} style={{ display: "flex", gap: 10, padding: "8px 10px", borderLeft: "2px solid rgba(236,29,36,0.40)", background: "rgba(236,29,36,0.04)" }}>
+                  <div style={{ fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.14em", fontSize: 9, color: "var(--topaz-red)", flexShrink: 0, paddingTop: 1 }}>{w.at}</div>
+                  <div style={{ fontSize: 11.5, color: "var(--ink-80)", lineHeight: 1.5 }}>{w.note}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+
+// =====================================================================
+// STUDIO CONNECT
+// Account manager + studio locator + change home studio
+// =====================================================================
+const StudioScreen = ({ onShowToast }) => {
+  const data = window.TOPAZ_DATA;
+  const home = data.studios.find(s => s.id === data.user.homeStudioId);
+  const manager = data.accountManagers.find(m => m.id === data.user.accountManagerId);
+  const [region, setRegion] = React.useState("UK");
+  const [selected, setSelected] = React.useState(home.id);
+
+  const filtered = data.studios.filter(s => s.region === region);
+
+  return (
+    <div className="scroll" style={{ paddingBottom: 30 }}>
+      <div className="topbar">
+        <div style={{ width: 36 }} />
+        <div className="topbar-title">Studio</div>
+        <div className="topbar-action" onClick={() => onShowToast("Calling " + home.name)}><Icon name="phone" size={20} /></div>
+      </div>
+
+      <div style={{ padding: "8px 20px 14px" }}>
+        <div className="eyebrow">Your direct line</div>
+        <h1 className="garage-greeting" style={{ fontSize: 30, marginTop: 8 }}>STUDIO <span className="accent">CONNECT</span></h1>
+      </div>
+
+      {/* Account manager */}
+      <div className="eyebrow" style={{ padding: "0 20px 10px" }}>Your account manager</div>
+      <div className="manager-card">
+        <div className="manager-avatar" style={{ background: manager.tone }}>{manager.initials}</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 15, color: "var(--ink)", fontWeight: 500 }}>{manager.name}</div>
+          <div style={{ fontSize: 11.5, color: "var(--ink-55)", marginTop: 3, lineHeight: 1.4 }}>{manager.role}</div>
+          <div className="eyebrow-muted" style={{ marginTop: 6 }}>{manager.tenure}</div>
+        </div>
+      </div>
+      <div style={{ padding: "0 20px", display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginBottom: 20 }}>
+        <button className="btn btn-ghost" style={{ padding: "10px 6px", fontSize: 10 }} onClick={() => onShowToast("Calling Edward")}><Icon name="phone" size={12} /> Call</button>
+        <button className="btn btn-ghost" style={{ padding: "10px 6px", fontSize: 10 }} onClick={() => onShowToast("Opening WhatsApp")}><Icon name="message-circle" size={12} /> WhatsApp</button>
+        <button className="btn btn-ghost" style={{ padding: "10px 6px", fontSize: 10 }} onClick={() => onShowToast("Composing email")}><Icon name="send" size={12} /> Email</button>
+      </div>
+
+      {/* Home studio */}
+      <div className="section-head"><div className="section-title">Home studio</div></div>
+      <div className="card">
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
+          <div>
+            <div style={{ fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.04em", fontSize: 18, color: "var(--ink)" }}>{home.name.toUpperCase()}</div>
+            <div style={{ fontSize: 12, color: "var(--ink-55)", marginTop: 4 }}>{home.address}</div>
+          </div>
+          <Icon name="map-pin" size={16} color="var(--topaz-red)" />
+        </div>
+        <div className="card-row" style={{ marginTop: 14 }}><span className="label">Hours</span><span className="value">{home.hours}</span></div>
+        <div className="card-row"><span className="label">Phone</span><span className="value mono">{home.phone}</span></div>
+        <div className="card-row"><span className="label">Manager</span><span className="value">{home.manager}</span></div>
+      </div>
+
+      {/* Studio locator */}
+      <div className="section-head" style={{ paddingTop: 24 }}>
+        <div className="section-title">All studios</div>
+        <div className="eyebrow-muted">{data.studios.length} locations</div>
+      </div>
+
+      {/* Region toggle */}
+      <div style={{ padding: "0 20px 12px", display: "flex", gap: 8 }}>
+        {["UK", "International"].map(r => (
+          <button key={r} onClick={() => setRegion(r)} style={{
+            padding: "8px 14px",
+            borderRadius: 999,
+            border: "1px solid " + (region === r ? "var(--topaz-red)" : "rgba(255,255,255,0.08)"),
+            background: region === r ? "rgba(236,29,36,0.10)" : "rgba(255,255,255,0.03)",
+            fontFamily: "'Abel', sans-serif",
+            textTransform: "uppercase",
+            letterSpacing: "0.10em",
+            fontSize: 11,
+            color: "var(--ink)",
+            cursor: "pointer",
+          }}>{r}</button>
+        ))}
+      </div>
+
+      {/* Map — switches between UK and World based on region */}
+      <div className="faux-map">
+        <div className="faux-map-grid" />
+        <svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid meet" width="100%" height="100%" style={{ position: "absolute", inset: 0 }} className="faux-map-svg">
+          {region === "UK" ? (
+            <g className="faux-map-land" strokeLinejoin="round">
+              {/* Stylised UK + Ireland outline (Great Britain mainland + Northern Ireland + Republic of Ireland) */}
+              {/* Great Britain — Scotland, England, Wales as one continuous shape */}
+              <path d="M188,18 L196,12 L204,16 L210,24 L216,30 L222,28 L226,34 L222,42 L228,46 L226,52 L232,58 L228,64 L234,70 L230,76 L236,82 L232,90 L238,96 L234,104 L242,108 L246,116 L252,118 L258,124 L262,134 L260,144 L256,152 L260,160 L256,168 L250,174 L246,182 L240,188 L232,192 L224,194 L218,200 L210,202 L202,204 L196,202 L190,196 L186,188 L180,182 L176,176 L172,170 L168,164 L164,158 L160,150 L158,142 L162,134 L166,128 L168,120 L164,114 L162,106 L166,100 L170,94 L168,86 L172,78 L176,72 L180,66 L182,58 L178,50 L182,42 L186,34 L184,26 Z" />
+              {/* Ireland */}
+              <path d="M122,140 L130,134 L138,134 L146,138 L150,144 L150,154 L146,162 L142,170 L134,176 L124,176 L116,170 L112,162 L114,152 L118,144 Z" />
+              {/* Outer Hebrides + small Scottish islands (decorative) */}
+              <circle cx="172" cy="40" r="2.5" />
+              <circle cx="178" cy="32" r="2" />
+              <circle cx="166" cy="50" r="2" />
+              <circle cx="208" cy="14" r="1.8" />
+            </g>
+          ) : (
+            <g className="faux-map-land" strokeLinejoin="round">
+              {/* Highly-stylised world map — continents as simplified blobs.
+                  ViewBox 400×220, so equator ~110, prime meridian ~200. */}
+              {/* North America */}
+              <path d="M30,40 L90,32 L110,40 L120,52 L116,68 L106,82 L96,96 L80,108 L70,118 L62,128 L54,124 L48,116 L40,108 L34,98 L28,86 L24,72 L26,58 Z" />
+              {/* Central America thin strip */}
+              <path d="M70,118 L82,124 L92,134 L98,144 L104,150 L100,156 L92,150 L84,140 L76,132 L70,124 Z" />
+              {/* South America */}
+              <path d="M104,150 L120,148 L132,156 L138,168 L138,182 L132,196 L124,206 L116,210 L108,206 L102,196 L100,184 L102,172 Z" />
+              {/* Greenland */}
+              <path d="M158,18 L178,16 L186,24 L184,38 L176,46 L166,46 L158,40 L154,30 Z" />
+              {/* Europe */}
+              <path d="M186,46 L210,40 L220,46 L228,52 L230,62 L226,72 L220,76 L212,74 L204,74 L196,72 L188,68 L184,60 L182,52 Z" />
+              {/* Africa */}
+              <path d="M196,80 L220,78 L232,86 L240,98 L246,114 L244,130 L238,144 L228,158 L218,170 L208,176 L200,176 L194,168 L188,156 L184,142 L184,128 L186,114 L188,100 L190,90 Z" />
+              {/* Middle East / Arabia */}
+              <path d="M232,86 L250,86 L258,94 L262,104 L258,114 L250,118 L242,116 L238,108 L234,98 Z" />
+              {/* Asia (large blob covering Russia + China + India + SE Asia) */}
+              <path d="M228,52 L260,40 L290,38 L320,42 L348,46 L368,52 L376,62 L372,74 L362,82 L348,86 L334,90 L320,98 L308,108 L296,114 L286,118 L276,114 L266,110 L258,102 L252,92 L244,84 L238,76 L232,68 Z" />
+              {/* India peninsula */}
+              <path d="M286,118 L296,118 L302,128 L304,140 L298,148 L290,144 L286,134 Z" />
+              {/* SE Asia archipelago (Indonesia/Philippines as scatter) */}
+              <path d="M310,134 L324,132 L334,138 L338,146 L332,150 L322,148 L312,142 Z" />
+              <circle cx="346" cy="138" r="2.5" />
+              <circle cx="354" cy="146" r="2" />
+              <circle cx="340" cy="154" r="1.8" />
+              <circle cx="328" cy="156" r="1.6" />
+              {/* Australia */}
+              <path d="M324,166 L350,162 L368,170 L376,182 L370,194 L356,200 L340,198 L326,190 L320,180 Z" />
+              {/* New Zealand */}
+              <path d="M384,196 L390,192 L392,200 L388,206 L382,204 Z" />
+              {/* Japan */}
+              <path d="M364,80 L370,78 L372,84 L368,90 L362,88 Z" />
+              <path d="M372,68 L376,68 L378,74 L374,76 Z" />
+            </g>
+          )}
+        </svg>
+        {filtered.map((s, i) => {
+          // UK pin positions roughly map to real cities on the GB outline above:
+          //   London ~ (210, 168), Manchester ~ (192, 138), Birmingham ~ (200, 152),
+          //   Edinburgh ~ (190, 78), Glasgow ~ (180, 80), Cardiff ~ (188, 168)
+          // International positions use the world map coords.
+          const positions = region === "UK"
+            ? [
+                { left: "52.5%", top: "76%" },  // London
+                { left: "48%",  top: "63%" },   // Manchester
+                { left: "50%",  top: "69%" },   // Birmingham
+                { left: "47.5%", top: "36%" },  // Edinburgh
+                { left: "47%",  top: "76%" },   // Cardiff
+                { left: "45%",  top: "55%" },
+              ]
+            : [
+                { left: "53%", top: "32%" },   // London anchor (Europe)
+                { left: "65%", top: "44%" },   // Dubai
+                { left: "85%", top: "82%" },   // Sydney
+                { left: "20%", top: "40%" },   // Los Angeles
+                { left: "80%", top: "40%" },   // Tokyo
+              ];
+          const pos = positions[i] || { left: "50%", top: "50%" };
+          return (
+            <div key={s.id} className={`faux-map-pin ${s.id === selected ? "featured" : ""}`} style={pos} onClick={() => setSelected(s.id)}>
+              <div className="faux-map-pin-dot" />
+              {s.id === selected && (
+                <div style={{ marginTop: 6, fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.12em", fontSize: 9, color: "#fff", whiteSpace: "nowrap", padding: "2px 6px", background: "rgba(0,0,0,0.65)", borderRadius: 4 }}>{s.name.split(" — ")[0]}</div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Studio list */}
+      {filtered.map(s => (
+        <div key={s.id} className="row" onClick={() => setSelected(s.id)} style={{ cursor: "pointer", background: s.id === selected ? "rgba(236,29,36,0.04)" : "transparent" }}>
+          <div className="row-icon" style={{ background: s.id === data.user.homeStudioId ? "rgba(236,29,36,0.14)" : "rgba(255,255,255,0.06)" }}>
+            <Icon name={s.id === data.user.homeStudioId ? "shield-check" : "map-pin"} size={16} color={s.id === data.user.homeStudioId ? "var(--topaz-red)" : "var(--ink-65)"} />
+          </div>
+          <div className="row-main">
+            <div className="row-title">{s.name}</div>
+            <div className="row-sub">{s.manager} · {s.hours}</div>
+          </div>
+          {s.id === data.user.homeStudioId
+            ? <span className="chip brand" style={{ fontSize: 9 }}>Home</span>
+            : <span className="eyebrow-muted" style={{ fontSize: 9 }}>Set as home</span>
+          }
+        </div>
+      ))}
+
+      <div style={{ padding: "20px 20px 0" }}>
+        <button className="btn btn-ghost" onClick={() => onShowToast("Concierge handling — Edward will be in touch")}>
+          <Icon name="chat" size={14} /> Ask Edward to arrange a visit
+        </button>
+      </div>
+    </div>
+  );
+};
+
+
+// =====================================================================
+// MEMBERSHIP CARD (Wallet pass)
+// =====================================================================
+const MembershipScreen = ({ onBack, onShowToast }) => {
+  const data = window.TOPAZ_DATA;
+  const tier = data.tiers[data.user.tierIndex];
+
+  return (
+    <div className="scroll" style={{ paddingBottom: 30 }}>
+      <div className="topbar">
+        <div className="topbar-back" onClick={onBack}><Icon name="chevron-left" size={18} /></div>
+        <div className="topbar-title">Membership</div>
+        <div className="topbar-action" onClick={() => onShowToast("Sharing card")}><Icon name="share" size={18} /></div>
+      </div>
+
+      {/* The card */}
+      <div className="member-card" style={{ marginTop: 6 }}>
+        <div className="member-card-watermark" />
+        <div className="member-card-row">
+          <div>
+            <div className="eyebrow" style={{ color: "var(--topaz-red)", marginBottom: 8 }}>The Topaz Partners Club</div>
+            <div className="member-card-tier">{tier.name.toUpperCase()}</div>
+            <div className="member-card-name">{data.user.name.toUpperCase()}</div>
+          </div>
+          <Icon name="topaz-mark" size={28} color="var(--ink)" />
+        </div>
+        <div className="member-card-bottom">
+          <div className="member-card-meta-block">
+            <div className="member-card-meta-label">Member since</div>
+            <div className="member-card-meta-value">{data.user.memberSince}</div>
+          </div>
+          <div className="member-card-meta-block">
+            <div className="member-card-meta-label">Vehicles</div>
+            <div className="member-card-meta-value">{data.vehicles.length}</div>
+          </div>
+          <div className="member-card-meta-block" style={{ alignItems: "flex-end" }}>
+            <div className="member-card-meta-label">Card no.</div>
+            <div className="member-card-meta-value">TPZ · {data.user.initials} · 0184</div>
+          </div>
+        </div>
+      </div>
+
+      {/* QR + Wallet */}
+      <div style={{ padding: "0 20px 16px", display: "grid", gridTemplateColumns: "auto 1fr", gap: 14, alignItems: "center" }}>
+        <div style={{ width: 84, height: 84, padding: 8, background: "#fff", borderRadius: 10, display: "grid", placeItems: "center" }}>
+          <Icon name="qr" size={64} color="#000" />
+        </div>
+        <div>
+          <div style={{ fontSize: 12.5, color: "var(--ink-80)", lineHeight: 1.5 }}>
+            Show this code at any partner counter. Discounts and entitlements apply automatically.
+          </div>
+          <button className="btn btn-ghost" onClick={() => onShowToast("Added to Apple Wallet")} style={{ marginTop: 10, padding: "10px 12px", fontSize: 11 }}>
+            <Icon name="wallet-pass" size={14} /> Add to Apple Wallet
+          </button>
+        </div>
+      </div>
+
+      {/* Tier ladder */}
+      <div className="section-head"><div className="section-title">Your tier</div></div>
+      <div className="tier-ladder">
+        {data.tiers.map((t, i) => (
+          <div key={t.id} className={`tier-step ${i <= data.user.tierIndex ? "filled" : ""}`} />
+        ))}
+      </div>
+      <div style={{ padding: "0 20px 16px", display: "flex", justifyContent: "space-between" }}>
+        {data.tiers.map((t, i) => (
+          <div key={t.id} style={{ flex: 1, textAlign: "center", fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.10em", fontSize: 8.5, color: i === data.user.tierIndex ? "var(--topaz-red)" : "var(--ink-40)" }}>
+            {t.name.split(" ")[0]}
+          </div>
+        ))}
+      </div>
+
+      {/* Current benefits */}
+      <div className="card">
+        <div className="card-title">{tier.name} benefits</div>
+        {tier.perks.map((p, i) => (
+          <div key={i} style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "8px 0", borderTop: i === 0 ? "none" : "1px solid rgba(255,255,255,0.04)" }}>
+            <Icon name="check" size={14} color="var(--topaz-red)" />
+            <div style={{ fontSize: 12.5, color: "var(--ink-80)", lineHeight: 1.5 }}>{p}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Lifetime stats */}
+      <div className="card">
+        <div className="card-title">Lifetime with Topaz</div>
+        <div className="card-row"><span className="label">Vehicles cared for</span><span className="value">{data.user.lifetimeCars}</span></div>
+        <div className="card-row"><span className="label">Events attended</span><span className="value">{data.user.eventsAttended}</span></div>
+        <div className="card-row"><span className="label">Lifetime spend</span><span className="value">£{data.user.lifetimeSpend.toLocaleString()}</span></div>
+      </div>
+
+      {/* Next tier preview */}
+      {data.user.tierIndex < data.tiers.length - 1 && (
+        <div className="card" style={{ borderColor: "rgba(236,29,36,0.20)" }}>
+          <div className="card-title">Next: {data.tiers[data.user.tierIndex + 1].name}</div>
+          <p style={{ margin: 0, fontSize: 12.5, color: "var(--ink-80)", lineHeight: 1.55 }}>
+            Reach {data.tiers[data.user.tierIndex + 1].min} vehicles cared for to unlock factory visits with Nabil and bespoke commissions.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+window.AftercareHubScreen = AftercareHubScreen;
+window.StudioScreen = StudioScreen;
+window.MembershipScreen = MembershipScreen;
+
+
+/* ═══ screens/Partners.jsx ═══ */
+
+// Partners Club hub + category detail (tier-aware, members-only feed)
+
+const PartnersScreen = ({ onOpenCategory, onOpenMembership, onShowToast }) => {
+  const data = window.TOPAZ_DATA;
+  const tier = data.tiers[data.user.tierIndex];
+
+  return (
+    <div className="scroll" style={{ paddingBottom: 30 }}>
+      <div className="topbar">
+        <div style={{ width: 36 }} />
+        <div className="topbar-title">Partners Club</div>
+        <div className="topbar-action"><Icon name="search" size={20} /></div>
+      </div>
+
+      <div style={{ padding: "8px 20px 16px" }}>
+        <div className="eyebrow">Members only</div>
+        <h1 className="garage-greeting" style={{ fontSize: 30, marginTop: 10 }}>THE TOPAZ<br /><span className="accent">PARTNERS CLUB</span></h1>
+      </div>
+
+      {/* Membership card preview — taps through to full card */}
+      <div className="member-card" onClick={onOpenMembership} style={{ cursor: "pointer" }}>
+        <div className="member-card-watermark" />
+        <div className="member-card-row">
+          <div>
+            <div className="eyebrow" style={{ color: "var(--topaz-red)", marginBottom: 8 }}>Member · Active</div>
+            <div className="member-card-tier">{tier.name.toUpperCase()}</div>
+            <div className="member-card-name">{data.user.name.toUpperCase()}</div>
+          </div>
+          <Icon name="topaz-mark" size={26} color="var(--ink)" />
+        </div>
+        <div className="member-card-bottom">
+          <div className="member-card-meta-block">
+            <div className="member-card-meta-label">Since</div>
+            <div className="member-card-meta-value">{data.user.memberSince}</div>
+          </div>
+          <div className="member-card-meta-block">
+            <div className="member-card-meta-label">Vehicles</div>
+            <div className="member-card-meta-value">{data.vehicles.length}</div>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 4, fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.16em", fontSize: 9, color: "var(--ink-65)" }}>
+            View card <Icon name="chevron-right" size={12} color="rgba(255,255,255,0.55)" />
+          </div>
+        </div>
+      </div>
+
+      {/* Categories */}
+      <div className="section-head">
+        <div className="section-title">Categories</div>
+        <div className="eyebrow-muted">{data.partners.length} sectors</div>
+      </div>
+      <div style={{ padding: "0 20px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+        {data.partners.map((p) => (
+          <div key={p.id} className="partner-tile" onClick={() => onOpenCategory(p.id)}>
+            <div className="partner-tile-icon"><Icon name={p.icon} size={18} color="var(--topaz-red)" /></div>
+            <div>
+              <div className="partner-tile-cat">{p.category}</div>
+              <div className="partner-tile-tag">{p.tagline}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Members' events */}
+      <div className="section-head" style={{ paddingTop: 26 }}>
+        <div className="section-title">Members' events</div>
+        <button className="section-link">All events</button>
+      </div>
+      <div style={{ padding: "0 20px", display: "flex", flexDirection: "column", gap: 10 }}>
+        {data.events.map(e => (
+          <div key={e.id} onClick={() => onShowToast("Event details — concierge to confirm")} style={{
+            position: "relative",
+            borderRadius: 12,
+            overflow: "hidden",
+            cursor: "pointer",
+            minHeight: 132,
+            background: e.tone,
+            border: "1px solid rgba(255,255,255,0.08)",
+          }}>
+            <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(0,0,0,0.10) 0%, rgba(0,0,0,0.65) 100%)" }} />
+            <div style={{ position: "relative", padding: 16, display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%", minHeight: 132 }}>
+              <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <div className="eyebrow" style={{ color: "rgba(255,255,255,0.75)" }}>{e.date}</div>
+                <Icon name="calendar" size={14} color="rgba(255,255,255,0.65)" />
+              </div>
+              <div>
+                <div style={{ fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.04em", fontSize: 17, color: "#fff", lineHeight: 1.15 }}>{e.title}</div>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 6 }}>
+                  <div style={{ fontSize: 11.5, color: "rgba(255,255,255,0.70)" }}>{e.location}</div>
+                  <div style={{ fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.14em", fontSize: 9, color: "var(--topaz-red)" }}>
+                    {typeof e.spaces === "number" ? `${e.spaces} spaces` : e.spaces}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Founder's films */}
+      <div className="section-head" style={{ paddingTop: 26 }}>
+        <div className="section-title">Founder's films</div>
+        <button className="section-link">Library</button>
+      </div>
+      <div style={{ padding: "0 20px", display: "flex", flexDirection: "column", gap: 10 }}>
+        {data.films.map(f => (
+          <div key={f.id} onClick={() => onShowToast("Playing: " + f.title)} style={{ display: "flex", gap: 12, padding: 10, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 10, cursor: "pointer" }}>
+            <div style={{ width: 100, height: 64, borderRadius: 6, background: f.tone, position: "relative", flexShrink: 0 }}>
+              <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>
+                <div style={{ width: 26, height: 26, borderRadius: 999, background: "rgba(0,0,0,0.55)", border: "1px solid rgba(255,255,255,0.40)", display: "grid", placeItems: "center" }}>
+                  <Icon name="play" size={10} color="#fff" />
+                </div>
+              </div>
+              <div style={{ position: "absolute", right: 4, bottom: 4, padding: "2px 6px", background: "rgba(0,0,0,0.65)", borderRadius: 3, fontFamily: "'Geist Mono', monospace", fontSize: 9, color: "#fff" }}>{f.duration}</div>
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div className="eyebrow-muted">{f.chapter}</div>
+              <div style={{ fontSize: 13, color: "var(--ink)", marginTop: 4, lineHeight: 1.35 }}>{f.title}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Concierge */}
+      <div className="section-head" style={{ paddingTop: 26 }}>
+        <div className="section-title">Concierge</div>
+      </div>
+      <div className="card" onClick={() => onShowToast("Concierge will be in touch")} style={{ cursor: "pointer" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ width: 44, height: 44, borderRadius: 999, background: "rgba(236,29,36,0.14)", display: "grid", placeItems: "center" }}>
+            <Icon name="phone" size={18} color="var(--topaz-red)" />
+          </div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 14, color: "var(--ink)", fontWeight: 500 }}>Personal introduction</div>
+            <div style={{ fontSize: 12, color: "var(--ink-55)", marginTop: 2 }}>For partners that prefer concierge handling.</div>
+          </div>
+          <Icon name="chevron-right" size={16} color="rgba(255,255,255,0.40)" />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const PartnersCategoryScreen = ({ categoryId, onBack, onShowToast }) => {
+  const data = window.TOPAZ_DATA;
+  const cat = data.partners.find((p) => p.id === categoryId);
+  if (!cat) return null;
+
+  const copyCode = (code) => {
+    if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+    onShowToast(`${code} copied`);
+  };
+
+  return (
+    <div className="scroll" style={{ paddingBottom: 30 }}>
+      <div className="topbar">
+        <div className="topbar-back" onClick={onBack}><Icon name="chevron-left" size={18} /></div>
+        <div className="topbar-title">{cat.category}</div>
+        <div style={{ width: 36 }} />
+      </div>
+
+      <div style={{ padding: "8px 20px 16px" }}>
+        <div className="eyebrow">{cat.partners.length} partners</div>
+        <h1 className="garage-greeting" style={{ fontSize: 28, marginTop: 8 }}>{cat.category.toUpperCase()}</h1>
+        <p style={{ color: "var(--ink-55)", fontSize: 13.5, lineHeight: 1.55, marginTop: 8 }}>{cat.tagline}.</p>
+      </div>
+
+      {cat.partners.map((p) => (
+        <div key={p.name} className="card" style={{ padding: 0 }}>
+          <div style={{ padding: 16 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
+              <div>
+                <div style={{ fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.06em", fontSize: 18, color: "var(--ink)" }}>{p.name}</div>
+                <div style={{ fontSize: 12.5, color: "var(--ink-55)", marginTop: 4, lineHeight: 1.5 }}>{p.desc}</div>
+              </div>
+              <div style={{ textAlign: "right", flexShrink: 0 }}>
+                <div style={{ fontFamily: "'Abel', sans-serif", fontSize: 22, color: "var(--topaz-red)", lineHeight: 1 }}>{p.discount}</div>
+                <div className="eyebrow-muted" style={{ marginTop: 4 }}>Member rate</div>
+              </div>
+            </div>
+            <div style={{
+              marginTop: 14,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              background: "rgba(0,0,0,0.30)",
+              border: "1px dashed rgba(255,255,255,0.14)",
+              borderRadius: 8,
+              padding: "10px 12px",
+              cursor: "pointer"
+            }} onClick={() => copyCode(p.code)}>
+              <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 12, letterSpacing: "0.10em", color: "var(--ink)" }}>{p.code}</div>
+              <div style={{ fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.16em", fontSize: 10, color: "var(--topaz-red)" }}>
+                <Icon name="tag" size={12} /> Tap to copy
+              </div>
+            </div>
+            <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
+              <button className="btn btn-ghost" style={{ flex: 1, padding: "10px 12px", fontSize: 11 }}>
+                <Icon name="external" size={12} /> Visit partner
+              </button>
+              <button className="btn btn-ghost" style={{ flex: 1, padding: "10px 12px", fontSize: 11 }}>
+                <Icon name="phone" size={12} /> Concierge
+              </button>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+window.PartnersScreen = PartnersScreen;
+window.PartnersCategoryScreen = PartnersCategoryScreen;
+
+
+/* ═══ screens/Flows.jsx ═══ */
+
+// Aftercare booking flow + Transfer ownership flow + Notifications + Profile
+
+const AftercareScreen = ({ vehicleId, onBack, onShowToast }) => {
+  const data = window.TOPAZ_DATA;
+  const v = data.vehicles.find(x => x.id === vehicleId) || data.vehicles[0];
+  const [service, setService] = React.useState("annual");
+  const [studio, setStudio] = React.useState("battersea");
+  const [dayIdx, setDayIdx] = React.useState(0);
+  const [time, setTime] = React.useState(null);
+  const [confirming, setConfirming] = React.useState(false);
+  const day = data.aftercareSlots[dayIdx];
+
+  const services = [
+    { id: "annual", name: "Annual inspection", desc: "PPF integrity, ceramic top-up, photo report", duration: "Half day", price: "Complimentary" },
+    { id: "maintain", name: "Maintenance detail", desc: "Decontamination wash, ceramic refresh, interior", duration: "Full day", price: "POA" },
+    { id: "correct", name: "Stone-chip correction", desc: "PPF spot replacement and re-edge", duration: "1-2 days", price: "POA" },
+  ];
+
+  const confirm = () => {
+    setConfirming(true);
+    setTimeout(() => {
+      onShowToast("Booking requested · Studio will confirm");
+      onBack();
+    }, 700);
+  };
+
+  return (
+    <div className="scroll" style={{ paddingBottom: 30 }}>
+      <div className="topbar">
+        <div className="topbar-back" onClick={onBack}><Icon name="chevron-left" size={18} /></div>
+        <div className="topbar-title">Book Aftercare</div>
+        <div style={{ width: 36 }} />
+      </div>
+
+      <div style={{ padding: "8px 20px 16px" }}>
+        <div className="eyebrow">For your</div>
+        <h1 className="garage-greeting" style={{ fontSize: 26, marginTop: 8 }}>{v.make.toUpperCase()} {v.model.toUpperCase()}</h1>
+      </div>
+
+      <div className="section-head"><div className="section-title">1 · Service</div></div>
+      <div style={{ padding: "0 20px", display: "flex", flexDirection: "column", gap: 8 }}>
+        {services.map(s => (
+          <div key={s.id} onClick={() => setService(s.id)} style={{
+            padding: 14,
+            borderRadius: 10,
+            border: "1px solid " + (service === s.id ? "var(--topaz-red)" : "rgba(255,255,255,0.08)"),
+            background: service === s.id ? "rgba(236,29,36,0.08)" : "rgba(255,255,255,0.03)",
+            cursor: "pointer",
+            transition: "all 220ms",
+          }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+              <div style={{ fontSize: 14, fontWeight: 500, color: "var(--ink)" }}>{s.name}</div>
+              <div style={{ fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.14em", fontSize: 10, color: s.price === "Complimentary" ? "#4ade80" : "rgba(255,255,255,0.55)" }}>{s.price}</div>
+            </div>
+            <div style={{ fontSize: 12, color: "var(--ink-55)", marginTop: 4, lineHeight: 1.5 }}>{s.desc}</div>
+            <div className="eyebrow-muted" style={{ marginTop: 8 }}>{s.duration}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="section-head"><div className="section-title">2 · Studio</div></div>
+      <div style={{ padding: "0 20px", display: "flex", gap: 8, flexWrap: "wrap" }}>
+        {data.studios.map(st => (
+          <div key={st.id} onClick={() => setStudio(st.id)} style={{
+            padding: "8px 12px",
+            borderRadius: 999,
+            border: "1px solid " + (studio === st.id ? "var(--topaz-red)" : "rgba(255,255,255,0.08)"),
+            background: studio === st.id ? "rgba(236,29,36,0.10)" : "rgba(255,255,255,0.03)",
+            fontFamily: "'Abel', sans-serif",
+            textTransform: "uppercase",
+            letterSpacing: "0.10em",
+            fontSize: 11,
+            color: "var(--ink)",
+            cursor: "pointer",
+          }}>{st.name.replace("London — ", "").replace("Manchester — ", "").replace("Cotswolds — ", "")}</div>
+        ))}
+      </div>
+
+      <div className="section-head"><div className="section-title">3 · Day</div></div>
+      <div className="day-pick">
+        {data.aftercareSlots.map((d, i) => (
+          <div key={d.date} className={`day-tile ${dayIdx === i ? "selected" : ""}`} onClick={() => { setDayIdx(i); setTime(null); }}>
+            <div className="day-tile-day">{d.date.split(" ")[0]}</div>
+            <div className="day-tile-num">{d.date.split(" ")[1]}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="section-head"><div className="section-title">4 · Time</div></div>
+      <div style={{ padding: "0 20px" }}>
+        <div className="slot-grid">
+          {day.times.map(t => (
+            <div key={t} className={`slot ${time === t ? "selected" : ""}`} onClick={() => setTime(t)}>{t}</div>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ padding: "24px 20px 0" }}>
+        <button className="btn btn-primary" disabled={!time || confirming} onClick={confirm} style={{ opacity: !time || confirming ? 0.5 : 1 }}>
+          {confirming ? "Requesting…" : <>Request booking <Icon name="chevron-right" size={14} /></>}
+        </button>
+      </div>
+    </div>
+  );
+};
+
+const TransferScreen = ({ onBack, onShowToast }) => {
+  const [step, setStep] = React.useState(1);
+  const [name, setName] = React.useState("");
+  const [email, setEmail] = React.useState("");
+
+  return (
+    <div className="scroll" style={{ paddingBottom: 30 }}>
+      <div className="topbar">
+        <div className="topbar-back" onClick={onBack}><Icon name="chevron-left" size={18} /></div>
+        <div className="topbar-title">Transfer Ownership</div>
+        <div style={{ width: 36 }} />
+      </div>
+
+      <div style={{ padding: "8px 20px 16px" }}>
+        <div className="eyebrow">Step {step} of 3</div>
+        <h1 className="garage-greeting" style={{ fontSize: 26, marginTop: 8 }}>
+          {step === 1 && "TRANSFER YOUR WARRANTY"}
+          {step === 2 && "VERIFY THE NEW OWNER"}
+          {step === 3 && "CERTIFICATE ISSUED"}
+        </h1>
+        <p style={{ color: "var(--ink-55)", fontSize: 13.5, lineHeight: 1.55, marginTop: 12 }}>
+          {step === 1 && "Your TopazSkin PPF and ceramic warranties may be transferred once. The new owner will inherit the remaining cover and access to the Topaz Standard."}
+          {step === 2 && "We'll send a verification email to the new owner. They'll register with Topaz before the transfer completes."}
+          {step === 3 && "All done. The new owner has been emailed a fresh certificate and an introduction to the Topaz Partners Club."}
+        </p>
+      </div>
+
+      {step === 1 && (
+        <>
+          <div className="card">
+            <div className="card-title">Vehicle</div>
+            <div style={{ fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.04em", fontSize: 18, color: "var(--ink)" }}>FERRARI SF90 STRADALE</div>
+            <div className="card-row" style={{ marginTop: 10 }}><span className="label">Registration</span><span className="value mono">SF90 JW</span></div>
+            <div className="card-row"><span className="label">Cover remaining</span><span className="value">7 yrs · TopazSkin PPF</span></div>
+            <div className="card-row"><span className="label">Transfer</span><span className="value">First (eligible)</span></div>
+          </div>
+          <div style={{ padding: "8px 20px 0" }}>
+            <button className="btn btn-primary" onClick={() => setStep(2)}>Begin transfer <Icon name="chevron-right" size={14} /></button>
+          </div>
+        </>
+      )}
+
+      {step === 2 && (
+        <>
+          <div style={{ padding: "0 20px", display: "flex", flexDirection: "column", gap: 14 }}>
+            <div>
+              <label className="input-label">New owner — full name</label>
+              <input className="input" placeholder="Charles W. Hartwell" value={name} onChange={e => setName(e.target.value)} />
+            </div>
+            <div>
+              <label className="input-label">Email address</label>
+              <input className="input" placeholder="charles@example.com" value={email} onChange={e => setEmail(e.target.value)} />
+            </div>
+            <div>
+              <label className="input-label">Reason</label>
+              <input className="input" placeholder="Sold via private introduction" />
+            </div>
+          </div>
+          <div style={{ padding: "20px 20px 0", display: "flex", flexDirection: "column", gap: 10 }}>
+            <button className="btn btn-primary" onClick={() => setStep(3)}><Icon name="send" size={14} /> Send verification</button>
+            <button className="btn btn-ghost" onClick={() => setStep(1)}>Back</button>
+          </div>
+        </>
+      )}
+
+      {step === 3 && (
+        <>
+          <div style={{ padding: "0 20px" }}>
+            <div style={{ display: "grid", placeItems: "center", padding: "24px 0" }}>
+              <div style={{ width: 86, height: 86, borderRadius: 999, background: "rgba(74, 222, 128, 0.12)", border: "1px solid rgba(74, 222, 128, 0.30)", display: "grid", placeItems: "center" }}>
+                <Icon name="check" size={36} color="#4ade80" strokeWidth={2} />
+              </div>
+            </div>
+            <div className="card">
+              <div className="card-row"><span className="label">Status</span><span className="value">Verification sent</span></div>
+              <div className="card-row"><span className="label">Sent to</span><span className="value mono" style={{ fontSize: 11 }}>{email || "charles@example.com"}</span></div>
+              <div className="card-row"><span className="label">Expected</span><span className="value">2-3 working days</span></div>
+            </div>
+          </div>
+          <div style={{ padding: "12px 20px 0" }}>
+            <button className="btn btn-primary" onClick={() => { onShowToast("Transfer initiated"); onBack(); }}>Done</button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
+
+const NotificationsScreen = ({ onBack, onMarkRead, onOpenLiveJob }) => {
+  const data = window.TOPAZ_DATA;
+  return (
+    <div className="scroll" style={{ paddingBottom: 30 }}>
+      <div className="topbar">
+        <div className="topbar-back" onClick={onBack}><Icon name="chevron-left" size={18} /></div>
+        <div className="topbar-title">Notifications</div>
+        <div className="topbar-action" onClick={onMarkRead} style={{ width: "auto", padding: "0 4px", fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.14em", fontSize: 10, color: "var(--topaz-red)" }}>Mark read</div>
+      </div>
+
+      <div style={{ padding: "8px 20px 16px" }}>
+        <h1 className="garage-greeting" style={{ fontSize: 28 }}>INBOX</h1>
+        <p style={{ color: "var(--ink-55)", fontSize: 13, marginTop: 6 }}>Live updates, aftercare reminders, partner news.</p>
+      </div>
+
+      {data.notifications.map(n => {
+        const iconName = n.type === "live" ? "play" : n.type === "warranty" ? "shield" : n.type === "partner" ? "tag" : "check-circle";
+        const iconTone = n.type === "live" ? { bg: "rgba(236,29,36,0.14)", color: "var(--topaz-red)" } : null;
+        const handleClick = n.type === "live" ? onOpenLiveJob : undefined;
+        return (
+          <div key={n.id} className="row" onClick={handleClick} style={{ alignItems: "flex-start", paddingTop: 16, paddingBottom: 16, cursor: handleClick ? "pointer" : "default" }}>
+            <div className="row-icon" style={iconTone ? { background: iconTone.bg, color: iconTone.color } : { background: "rgba(236,29,36,0.10)", color: "var(--topaz-red)" }}><Icon name={iconName} size={16} /></div>
+            <div className="row-main">
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
+                <div className="row-title">{n.title}</div>
+                {n.unread && <div style={{ width: 7, height: 7, borderRadius: 999, background: "var(--topaz-red)", marginTop: 6, flexShrink: 0 }} />}
+              </div>
+              <div className="row-sub" style={{ marginTop: 4, lineHeight: 1.5 }}>{n.body}</div>
+              <div className="eyebrow-muted" style={{ marginTop: 6 }}>{n.when}</div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+const ProfileScreen = ({ onBack, onSignOut, onOpenMembership }) => {
+  const data = window.TOPAZ_DATA;
+  const tier = data.tiers[data.user.tierIndex];
+  const home = data.studios.find(s => s.id === data.user.homeStudioId);
+  const manager = data.accountManagers.find(m => m.id === data.user.accountManagerId);
+  return (
+    <div className="scroll" style={{ paddingBottom: 30 }}>
+      <div className="topbar">
+        <div style={{ width: 36 }} />
+        <div className="topbar-title">Account</div>
+        <div className="topbar-action"><Icon name="settings" size={20} /></div>
+      </div>
+
+      <div style={{ padding: "16px 20px 24px", textAlign: "center" }}>
+        <div style={{
+          width: 78, height: 78, borderRadius: 999,
+          background: "linear-gradient(135deg, #2a2a36, #14141a)",
+          border: "1px solid rgba(255,255,255,0.10)",
+          display: "grid", placeItems: "center",
+          margin: "0 auto",
+          fontFamily: "'Abel', sans-serif",
+          fontSize: 26,
+          letterSpacing: "0.06em",
+          color: "var(--ink)",
+        }}>{data.user.initials}</div>
+        <div style={{ marginTop: 14, fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.04em", fontSize: 22, color: "var(--ink)" }}>{data.user.name.toUpperCase()}</div>
+        <div className="eyebrow" style={{ marginTop: 6, color: "var(--topaz-red)" }}>{tier.name} · since {data.user.memberSince}</div>
+      </div>
+
+      {/* Membership card preview */}
+      <div className="member-card" onClick={onOpenMembership} style={{ cursor: "pointer", minHeight: 140, padding: "18px 18px 16px" }}>
+        <div className="member-card-watermark" />
+        <div className="member-card-row">
+          <div>
+            <div className="eyebrow" style={{ color: "var(--topaz-red)", marginBottom: 6, fontSize: 9 }}>Partners Club</div>
+            <div className="member-card-tier" style={{ fontSize: 22 }}>{tier.name.toUpperCase()}</div>
+          </div>
+          <Icon name="topaz-mark" size={22} color="var(--ink)" />
+        </div>
+        <div className="member-card-bottom" style={{ marginTop: 18 }}>
+          <div className="member-card-meta-block">
+            <div className="member-card-meta-label">Card no.</div>
+            <div className="member-card-meta-value">TPZ · {data.user.initials} · 0184</div>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 4, fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.16em", fontSize: 9, color: "var(--ink-65)" }}>
+            View card <Icon name="chevron-right" size={12} color="rgba(255,255,255,0.55)" />
+          </div>
+        </div>
+      </div>
+
+      {/* Account manager */}
+      <div className="manager-card">
+        <div className="manager-avatar" style={{ background: manager.tone }}>{manager.initials}</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="eyebrow-muted">Account manager</div>
+          <div style={{ fontSize: 14, color: "var(--ink)", marginTop: 4 }}>{manager.name}</div>
+          <div style={{ fontSize: 11, color: "var(--ink-55)", marginTop: 2 }}>{manager.role}</div>
+        </div>
+        <Icon name="phone" size={16} color="var(--topaz-red)" />
+      </div>
+
+      <div className="card">
+        <div className="card-title">Contact</div>
+        <div className="card-row"><span className="label">Email</span><span className="value mono" style={{ fontSize: 11 }}>{data.user.email}</span></div>
+        <div className="card-row"><span className="label">Phone</span><span className="value mono" style={{ fontSize: 11 }}>{data.user.phone}</span></div>
+        <div className="card-row"><span className="label">Home studio</span><span className="value">{home?.name.replace(/^[^—]+— /, "") || "Battersea"}</span></div>
+      </div>
+
+      {[
+        { label: "Personal details", icon: "user" },
+        { label: "Studios & dealers", icon: "compass" },
+        { label: "Documents library", icon: "doc" },
+        { label: "Privacy", icon: "shield" },
+        { label: "Help & concierge", icon: "chat" },
+      ].map(item => (
+        <div key={item.label} className="row" style={{ marginTop: 0 }}>
+          <div className="row-icon"><Icon name={item.icon} size={16} /></div>
+          <div className="row-main"><div className="row-title">{item.label}</div></div>
+          <Icon name="chevron-right" size={16} color="rgba(255,255,255,0.40)" />
+        </div>
+      ))}
+
+      <div style={{ padding: "20px 20px 0" }}>
+        <button className="btn btn-ghost" onClick={onSignOut}><Icon name="logout" size={14} /> Sign out</button>
+      </div>
+      <div style={{ textAlign: "center", padding: "20px", color: "var(--ink-30)", fontFamily: "'Abel', sans-serif", textTransform: "uppercase", letterSpacing: "0.20em", fontSize: 9 }}>
+        Topaz OS · v2.6.1
+      </div>
+    </div>
+  );
+};
+
+window.AftercareScreen = AftercareScreen;
+window.TransferScreen = TransferScreen;
+window.NotificationsScreen = NotificationsScreen;
+window.ProfileScreen = ProfileScreen;
+
+
+/* ═══ app.jsx ═══ */
+
+// App shell — orchestrates screens, navigation, tab bar, toasts
+
+const App = () => {
+  const [authed, setAuthed] = React.useState(false); // start at sign-in
+  const [stack, setStack] = React.useState([{ name: "garage" }]);
+  const [tab, setTab] = React.useState("garage");
+  const [toast, setToast] = React.useState(null);
+  const [readNotifIds, setReadNotifIds] = React.useState([]);
+
+  const data = window.TOPAZ_DATA;
+  const unread = data.notifications.some(n => n.unread && !readNotifIds.includes(n.id));
+  const activeJobVehicle = data.vehicles.find(v => v.location === "in-studio" && v.activeJobId);
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 1800);
+  };
+
+  const top = stack[stack.length - 1];
+
+  const push = (screen) => setStack(s => [...s, screen]);
+  const pop = () => setStack(s => s.length > 1 ? s.slice(0, -1) : s);
+  const replaceStack = (screen) => setStack([screen]);
+
+  const switchTab = (id) => {
+    setTab(id);
+    if (id === "garage")    replaceStack({ name: "garage" });
+    if (id === "aftercare") replaceStack({ name: "aftercare-hub" });
+    if (id === "partners")  replaceStack({ name: "partners" });
+    if (id === "studio")    replaceStack({ name: "studio" });
+    if (id === "account")   replaceStack({ name: "profile" });
+  };
+
+  const renderScreen = () => {
+    switch (top.name) {
+      case "garage":
+        return <GarageScreen
+          onOpenVehicle={(id) => push({ name: "vehicle", id })}
+          onOpenLiveJob={(jobId) => push({ name: "live-job", jobId })}
+          onOpenNotifications={() => push({ name: "notifications" })}
+          onOpenProfile={() => { setTab("account"); replaceStack({ name: "profile" }); }}
+          hasUnreadNotif={unread}
+        />;
+      case "vehicle":
+        return <VehicleScreen
+          vehicleId={top.id}
+          onBack={pop}
+          onOpenAftercare={(id) => push({ name: "aftercare-book", id })}
+          onOpenTransfer={() => push({ name: "transfer" })}
+        />;
+      case "live-job":
+        return <LiveJobFeedScreen
+          jobId={top.jobId}
+          onBack={pop}
+          onShowToast={showToast}
+        />;
+      case "aftercare-hub":
+        return <AftercareHubScreen
+          onOpenBooking={() => push({ name: "aftercare-book", id: data.vehicles[0].id })}
+          onOpenVehicle={(id) => push({ name: "vehicle", id })}
+          onShowToast={showToast}
+        />;
+      case "aftercare-book":
+        return <AftercareScreen vehicleId={top.id} onBack={pop} onShowToast={showToast} />;
+      case "transfer":
+        return <TransferScreen onBack={pop} onShowToast={showToast} />;
+      case "partners":
+        return <PartnersScreen onOpenCategory={(id) => push({ name: "partner-cat", id })} onOpenMembership={() => push({ name: "membership" })} onShowToast={showToast} />;
+      case "partner-cat":
+        return <PartnersCategoryScreen categoryId={top.id} onBack={pop} onShowToast={showToast} />;
+      case "studio":
+        return <StudioScreen onShowToast={showToast} />;
+      case "membership":
+        return <MembershipScreen onBack={pop} onShowToast={showToast} />;
+      case "notifications":
+        return <NotificationsScreen onBack={pop} onMarkRead={() => { setReadNotifIds(data.notifications.map(n => n.id)); showToast("All marked read"); }} onOpenLiveJob={() => { const v = activeJobVehicle; if (v) push({ name: "live-job", jobId: v.activeJobId }); }} />;
+      case "profile":
+        return <ProfileScreen onBack={() => { switchTab("garage"); }} onSignOut={() => setAuthed(false)} onOpenMembership={() => push({ name: "membership" })} />;
+      default:
+        return null;
+    }
+  };
+
+  if (!authed) {
+    return (
+      <div className="app">
+        <LoginScreen onSignIn={() => { setAuthed(true); replaceStack({ name: "garage" }); setTab("garage"); }} />
+      </div>
+    );
+  }
+
+  // Hide tab bar on deep / modal screens
+  const hideTabBar = ["aftercare-book", "transfer", "live-job", "vehicle", "partner-cat", "membership", "notifications"].includes(top.name);
+
+  return (
+    <div className="app" data-screen-label={top.name}>
+      <div key={stack.length + ":" + top.name} className="page entering" style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
+        {renderScreen()}
+      </div>
+
+      {!hideTabBar && (
+        <div className="tabbar">
+          {[
+            { id: "garage",    label: "Garage",    icon: "garage" },
+            { id: "aftercare", label: "Aftercare", icon: "spray" },
+            { id: "partners",  label: "Partners",  icon: "shield" },
+            { id: "studio",    label: "Studio",    icon: "compass" },
+            { id: "account",   label: "Account",   icon: "user" },
+          ].map(t => (
+            <button key={t.id} className={`tab ${tab === t.id ? "active" : ""}`} onClick={() => switchTab(t.id)}>
+              <div className="tab-icon-wrap">
+                <Icon name={t.icon} size={20} />
+                {t.id === "garage" && activeJobVehicle && <div style={{ position: "absolute", top: -2, right: -2, width: 7, height: 7, borderRadius: 999, background: "var(--topaz-red)", boxShadow: "0 0 0 2px #0a0a0f" }} />}
+              </div>
+              <div>{t.label}</div>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {toast && <div className="toast"><Icon name="check" size={14} color="#4ade80" /> {toast}</div>}
+    </div>
+  );
+};
+
+// Mount inside iPhone frame, centred in viewport
+const Root = () => {
+  const [scale, setScale] = React.useState(1);
+  const W = 402, H = 874;
+  React.useEffect(() => {
+    const fit = () => {
+      const sx = window.innerWidth / (W + 80);
+      const sy = window.innerHeight / (H + 80);
+      setScale(Math.min(1, sx, sy));
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
+  return (
+    <div style={{
+      width: "100vw", height: "100vh",
+      display: "grid", placeItems: "center",
+      background:
+        "radial-gradient(80% 60% at 50% 30%, rgba(236,29,36,0.10) 0%, transparent 60%), radial-gradient(60% 40% at 50% 100%, rgba(255,255,255,0.04) 0%, transparent 70%), #050507",
+      overflow: "hidden",
+    }}>
+      <div style={{ transform: `scale(${scale})`, transformOrigin: "center" }}>
+        <IOSDevice width={W} height={H} dark={true}>
+          <App />
+        </IOSDevice>
+      </div>
+    </div>
+  );
+};
+
+window.App = App;
+
+if (!window.__TOPAZ_SUPPRESS_MOUNT__) {
+  ReactDOM.createRoot(document.getElementById("root")).render(<Root />);
+}
+
+
+/* ═══ Standalone mount ═══ */
+
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+  || window.navigator.standalone === true;
+const isTouchDevice = ('ontouchstart' in window)
+  || (navigator.maxTouchPoints && navigator.maxTouchPoints > 0);
+const isNarrow = window.innerWidth <= 500;
+const FULLSCREEN = isStandalone || (isTouchDevice && isNarrow);
+
+// Safety sweep — strip stale .entering classes if animations get throttled.
+// Detect a stuck animation (currentTime stays at 0 longer than its duration)
+// and force the page into its final state.
+function sweepEntering() {
+  document.querySelectorAll('.page.entering, .page.exiting').forEach(el => {
+    const anims = el.getAnimations ? el.getAnimations() : [];
+    const stuck = anims.length === 0 || anims.every(a => a.currentTime === 0);
+    if (stuck) {
+      el.classList.remove('entering', 'exiting');
+      el.style.opacity = '1';
+      el.style.transform = 'none';
+      el.style.animation = 'none';
+    }
+  });
+}
+setInterval(sweepEntering, 500);
+// First sweep after a short tick — covers reduced-motion and throttled iframes.
+setTimeout(sweepEntering, 100);
+
+const StandaloneRoot = () => {
+  const [scale, setScale] = React.useState(1);
+  const W = 402, H = 874;
+
+  React.useEffect(() => {
+    if (FULLSCREEN) return;
+    const fit = () => {
+      const sx = window.innerWidth / (W + 80);
+      const sy = window.innerHeight / (H + 80);
+      setScale(Math.min(1, sx, sy));
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
+
+  if (FULLSCREEN) {
+    return (
+      <div className="fullscreen-host">
+        <App />
+      </div>
+    );
+  }
+
+  const studioBg = 'radial-gradient(80% 60% at 50% 30%, rgba(236,29,36,0.06) 0%, transparent 60%), radial-gradient(60% 40% at 50% 100%, rgba(16,24,32,0.04) 0%, transparent 70%), #ECEEF1';
+
+  return (
+    <div style={{
+      width: '100vw', height: '100vh',
+      display: 'grid', placeItems: 'center',
+      background: studioBg,
+      overflow: 'hidden',
+    }}>
+      <div style={{ transform: `scale(${scale})`, transformOrigin: 'center' }}>
+        <IOSDevice width={W} height={H} dark={false}>
+          <App />
+        </IOSDevice>
+      </div>
+    </div>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<StandaloneRoot />);
+</script>
+</body>
+</html>

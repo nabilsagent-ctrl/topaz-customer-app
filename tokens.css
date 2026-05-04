@@ -1,0 +1,236 @@
+/* ============================================================
+   Font faces — Abel and Geist Mono come from Google Fonts
+   inline import in index.html. No local TTFs needed for the
+   public web deploy.
+   ============================================================ */
+
+/* ============================================================
+   Topaz Group Design System — colors_and_type.css
+   Two brands live here:
+     1) Topaz Detailing  (flagship — Rosso Red, Abel Regular)
+     2) T-Shield         (sub-brand — T-Shield Red, Barlow family)
+
+   Usage:
+     Load fonts via Google Fonts in the HTML <head>:
+       <link href="https://fonts.googleapis.com/css2?family=Abel&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+
+     Then on the root element, set the brand:
+       <html data-brand="topaz">    or    data-brand="tshield"
+
+   The default is Topaz.
+   ============================================================ */
+
+:root {
+  /* ---------- Topaz Detailing — brand tokens ---------- */
+  --topaz-red:              #EC1D24;   /* Rosso Red — primary accent  */
+  --topaz-red-dark:         #C8171D;   /* pressed / hover darker      */
+  --topaz-red-light:        #FDE8E8;   /* soft wash                   */
+  --topaz-grigio-medio:     #888888;   /* medium grey                 */
+  --topaz-gt-silver:        #8C9093;   /* metallic silver             */
+  --topaz-black-pearl:      #101820;   /* deep dark — premium dark bg */
+  --topaz-charcoal:         #2A2E33;
+  --topaz-white:            #FFFFFF;
+  --topaz-off-white:        #F8F9FA;   /* body bg on light theme      */
+  --topaz-border:           #E5E7EA;
+
+  /* ---------- T-Shield — brand tokens ---------- */
+  --tshield-red:            #C8102E;   /* primary accent              */
+  --tshield-red-accent:     #E01530;   /* hover / gradient endpoint   */
+  --tshield-red-glow:       rgba(200,16,46,0.15);
+  --tshield-near-black:     #0D0D0D;
+  --tshield-dark:           #1A1A1A;   /* section bg                  */
+  --tshield-panel:          rgba(47,55,61,0.95);
+  --tshield-light:          #F1F5F8;
+  --tshield-white:          #FFFFFF;
+  --tshield-body-on-dark:   rgba(255,255,255,0.80);
+  --tshield-muted-on-dark:  rgba(255,255,255,0.65);
+  --tshield-border-dark:    rgba(255,255,255,0.06);
+  --tshield-body-on-light:  rgba(0,0,0,0.55);
+
+  /* ---------- Semantic statuses (shared, for apps) ---------- */
+  --status-success:         #16A34A;
+  --status-success-bg:      #DCFCE7;
+  --status-warning:         #D97706;
+  --status-warning-bg:      #FEF3C7;
+  --status-danger:          #DC2626;
+  --status-danger-bg:       #FEE2E2;
+  --status-info:            #2563EB;
+  --status-info-bg:         #DBEAFE;
+
+  /* ---------- Typography — font families ---------- */
+  --font-topaz-display:     'Abel', 'Arial Narrow', Arial, sans-serif;
+  --font-topaz-body:        'Abel', Arial, sans-serif;
+  --font-topaz-fallback:    Arial, sans-serif;          /* Office / email */
+
+  --font-tshield-display:   'Barlow Condensed', 'Oswald', sans-serif;
+  --font-tshield-body:      'Barlow', system-ui, sans-serif;
+
+  --font-mono:              'Geist Mono', 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  --font-system:            'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* ---------- Spacing scale ---------- */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  24px;
+  --space-6:  32px;
+  --space-8:  48px;
+  --space-10: 64px;
+  --space-12: 96px;
+  --space-16: 128px;
+
+  /* ---------- Radii ---------- */
+  --radius-none: 0;
+  --radius-sm:   4px;
+  --radius-md:   8px;
+  --radius-lg:   12px;
+  --radius-xl:   16px;
+  --radius-2xl:  24px;
+  --radius-full: 9999px;
+
+  /* ---------- Elevation / shadows ---------- */
+  --shadow-xs:  0 1px 2px rgba(16,24,32,0.04);
+  --shadow-sm:  0 2px 6px rgba(16,24,32,0.06);
+  --shadow-md:  0 8px 24px rgba(16,24,32,0.08);
+  --shadow-lg:  0 16px 48px rgba(16,24,32,0.12);
+  --shadow-red: 0 12px 40px rgba(236,29,36,0.22);
+  --shadow-red-glow: 0 0 0 1px rgba(200,16,46,0.30), 0 8px 24px rgba(200,16,46,0.18);
+
+  /* ---------- Motion ---------- */
+  --ease-standard: cubic-bezier(.2,.7,.2,1);
+  --ease-emphasise: cubic-bezier(.2,.9,.1,1.05);
+  --dur-fast:   150ms;
+  --dur-base:   220ms;
+  --dur-slow:   420ms;
+}
+
+/* ============================================================
+   SEMANTIC ROLES — change with data-brand
+   Use these tokens in app CSS instead of raw brand colours:
+     color: var(--fg1);
+     background: var(--bg1);
+     border-color: var(--border);
+   ============================================================ */
+
+:root,
+html[data-brand="topaz"] {
+  --brand:           var(--topaz-red);
+  --brand-strong:    var(--topaz-red-dark);
+  --brand-soft:      var(--topaz-red-light);
+  --brand-ink:       var(--topaz-black-pearl);
+
+  --bg1:             var(--topaz-white);
+  --bg2:             var(--topaz-off-white);
+  --bg-dark:         var(--topaz-black-pearl);
+  --surface:         var(--topaz-white);
+  --surface-hover:   #F2F3F5;
+
+  --fg1:             var(--topaz-black-pearl);
+  --fg2:             #3D4248;
+  --fg3:             var(--topaz-grigio-medio);
+  --fg-on-brand:     var(--topaz-white);
+  --fg-on-dark:      var(--topaz-white);
+
+  --border:          var(--topaz-border);
+  --border-strong:   #C7CCD1;
+
+  --font-display:    var(--font-topaz-display);
+  --font-body:       var(--font-topaz-body);
+}
+
+html[data-brand="tshield"] {
+  --brand:           var(--tshield-red);
+  --brand-strong:    var(--tshield-red-accent);
+  --brand-soft:      var(--tshield-red-glow);
+  --brand-ink:       var(--tshield-near-black);
+
+  --bg1:             var(--tshield-near-black);
+  --bg2:             var(--tshield-dark);
+  --bg-dark:         var(--tshield-near-black);
+  --surface:         var(--tshield-dark);
+  --surface-hover:   #242424;
+
+  --fg1:             var(--tshield-white);
+  --fg2:             var(--tshield-body-on-dark);
+  --fg3:             var(--tshield-muted-on-dark);
+  --fg-on-brand:     var(--tshield-white);
+  --fg-on-dark:      var(--tshield-white);
+
+  --border:          var(--tshield-border-dark);
+  --border-strong:   rgba(255,255,255,0.12);
+
+  --font-display:    var(--font-tshield-display);
+  --font-body:       var(--font-tshield-body);
+}
+
+/* ============================================================
+   BASE ELEMENT STYLES — semantic selectors
+   ============================================================ */
+
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+body {
+  font-family: var(--font-body);
+  color: var(--fg1);
+  background: var(--bg1);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* TOPAZ display type — Abel, uppercase, letter-spaced
+   T-SHIELD display type — Barlow Condensed, tight, strong
+   Headings adapt by brand via --font-display and the selector below */
+
+h1, h2, h3, h4, h5, h6 { font-family: var(--font-display); color: var(--fg1); font-weight: 400; margin: 0; }
+
+/* Topaz headings are distinctly uppercase + spaced */
+html[data-brand="topaz"] h1,
+html[data-brand="topaz"] h2,
+html[data-brand="topaz"] h3 { text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* T-Shield headings are Condensed, semibold/bold — not uppercase by default */
+html[data-brand="tshield"] h1,
+html[data-brand="tshield"] h2,
+html[data-brand="tshield"] h3,
+html[data-brand="tshield"] h4 { font-weight: 700; letter-spacing: -0.01em; }
+
+h1 { font-size: clamp(36px, 5vw, 72px); line-height: 1.04; }
+h2 { font-size: clamp(28px, 3.4vw, 48px); line-height: 1.1; }
+h3 { font-size: clamp(22px, 2.2vw, 32px); line-height: 1.2; }
+h4 { font-size: 20px; line-height: 1.3; }
+h5 { font-size: 16px; line-height: 1.4; text-transform: uppercase; letter-spacing: 0.08em; }
+h6 { font-size: 13px; line-height: 1.4; text-transform: uppercase; letter-spacing: 0.14em; color: var(--fg3); }
+
+p  { font-size: 16px; line-height: 1.65; color: var(--fg2); margin: 0 0 var(--space-4); text-wrap: pretty; }
+.lead { font-size: 19px; line-height: 1.55; color: var(--fg2); }
+small, .small { font-size: 13px; color: var(--fg3); }
+
+/* Topaz's signature spaced-caps slogan style */
+.slogan {
+  font-family: var(--font-topaz-display);
+  text-transform: uppercase;
+  letter-spacing: 0.26em;
+  font-size: 14px;
+  color: var(--fg1);
+}
+.slogan .pipe { color: var(--topaz-red); margin: 0 0.6em; font-weight: 400; }
+
+/* T-Shield's eyebrow label */
+.eyebrow {
+  font-family: var(--font-tshield-body);
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tshield-red);
+}
+
+a { color: var(--brand); text-decoration: none; transition: opacity var(--dur-fast) var(--ease-standard); }
+a:hover { opacity: 0.8; }
+
+code, pre, kbd { font-family: var(--font-mono); font-size: 0.93em; }
+
+hr { border: 0; height: 1px; background: var(--border); margin: var(--space-6) 0; }
+
+::selection { background: var(--brand); color: var(--fg-on-brand); }
